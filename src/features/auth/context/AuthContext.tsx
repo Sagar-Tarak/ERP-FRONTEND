@@ -1,0 +1,100 @@
+import { useCallback, useEffect, useMemo, type PropsWithChildren } from "react";
+import { queryClient } from "@/config/query-client";
+import { AUTH_QUERY_KEYS, signOut, useSessionQuery } from "@/features/auth/api/auth.api";
+import { AuthContext, type AuthContextValue } from "@/features/auth/context/auth-context";
+import { mapSessionUser } from "@/features/auth/utils/map-session-user";
+import { setUnauthorizedHandler } from "@/services/api";
+import { useAppStore } from "@/stores";
+import type { AuthUser, FieldAccess, Permission } from "@/types";
+
+export function AuthProvider({ children }: PropsWithChildren) {
+  const { data: sessionData, isPending } = useSessionQuery();
+  const activeCompanyId = useAppStore((s) => s.activeCompanyId);
+  const setActiveCompanyId = useAppStore((s) => s.setActiveCompanyId);
+
+  const user = useMemo<AuthUser | null>(
+    () => (sessionData?.user ? mapSessionUser(sessionData.user) : null),
+    [sessionData],
+  );
+
+  useEffect(() => {
+    const companies = user?.companies ?? [];
+    if (companies.length === 0) return;
+    const isValid = activeCompanyId && companies.some((c) => c.id === activeCompanyId);
+    if (!isValid) {
+      setActiveCompanyId(companies[0].id);
+    }
+  }, [activeCompanyId, setActiveCompanyId, user?.companies]);
+
+  const setUser = useCallback((nextUser: AuthUser | null) => {
+    if (!nextUser) {
+      queryClient.setQueryData(AUTH_QUERY_KEYS.session, null);
+      return;
+    }
+    queryClient.setQueryData(AUTH_QUERY_KEYS.session, {
+      user: nextUser,
+      session: {
+        id: "client-session",
+        userId: nextUser.id,
+        expiresAt: "",
+      },
+    });
+  }, []);
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      queryClient.setQueryData(AUTH_QUERY_KEYS.session, null);
+      queryClient.clear();
+    });
+    return () => setUnauthorizedHandler(null);
+  }, []);
+
+  const logout = useCallback(() => {
+    queryClient.setQueryData(AUTH_QUERY_KEYS.session, null);
+    queryClient.clear();
+    void signOut().catch(() => undefined);
+  }, []);
+
+  const can = useCallback(
+    (permission?: Permission) => {
+      if (!permission) return true;
+      if (!user) return false;
+      if (user.permissions.includes("*")) return true;
+      return user.permissions.includes(permission);
+    },
+    [user],
+  );
+
+  const canAny = useCallback((permissions: Permission[]) => permissions.some((p) => can(p)), [can]);
+
+  const canAll = useCallback(
+    (permissions: Permission[]) => permissions.every((p) => can(p)),
+    [can],
+  );
+
+  const getFieldAccess = useCallback(
+    (fieldKey: string): FieldAccess => {
+      if (!user) return "hidden";
+      if (user.permissions.includes("*")) return "edit";
+      return user.fieldPermissions?.[fieldKey] ?? "edit";
+    },
+    [user],
+  );
+
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      user,
+      isAuthenticated: Boolean(user),
+      isLoading: isPending,
+      setUser,
+      logout,
+      can,
+      canAny,
+      canAll,
+      getFieldAccess,
+    }),
+    [user, isPending, setUser, logout, can, canAny, canAll, getFieldAccess],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
