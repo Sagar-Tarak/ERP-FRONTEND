@@ -36,7 +36,7 @@ function DataTablePaginationInner<TData extends RowData>({
         const endRow = Math.min(total, (pageIndex + 1) * pageSize);
 
         return (
-          <div className="flex h-9 flex-wrap items-center justify-between gap-2 border-t border-border/60 bg-background px-3 text-[11px] text-muted-foreground">
+          <div className="flex min-h-10 flex-wrap items-center justify-between gap-2 border-t border-border bg-card px-3 py-1 text-xs text-muted-foreground">
             <span className="tabular-nums">
               {isCursorMode ? (
                 <>

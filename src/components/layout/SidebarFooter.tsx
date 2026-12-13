@@ -13,14 +13,12 @@ export function SidebarFooter({
   onToggle?: () => void;
 }) {
   return (
-    <div className="border-t border-sidebar-border p-2.5">
-      <div
-        className={cn("flex items-center gap-2", collapsed ? "justify-center" : "justify-between")}
-      >
+    <div className="border-t border-sidebar-border/80 bg-muted/20 p-2">
+      <div className={cn("flex items-center gap-1.5", collapsed ? "justify-center" : "justify-between")}>
         {!collapsed && isSuperAdmin ? (
-          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg bg-sidebar-accent/70 px-2.5 py-1.5 text-xs">
-            <ShieldCheck className="h-3.5 w-3.5 text-sidebar-primary" />
-            <span className="truncate font-medium">Super Admin</span>
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md bg-sidebar-accent/70 px-2 py-1 text-[11px]">
+            <ShieldCheck className="h-3 w-3 shrink-0 text-sidebar-primary" />
+            <span className="truncate font-medium">Platform admin</span>
           </div>
         ) : null}
         {onToggle ? (

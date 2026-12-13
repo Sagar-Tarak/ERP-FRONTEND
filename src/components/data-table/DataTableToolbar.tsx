@@ -50,7 +50,7 @@ function DataTableToolbarInner<TData extends RowData>({
     if (debouncedSearch !== current) table.setGlobalFilter(debouncedSearch);
   }, [debouncedSearch, table]);
   return (
-    <div className="flex flex-col gap-1.5 border-b border-border/60 bg-background px-3 py-2">
+    <div className="flex flex-col gap-1.5 border-b border-border bg-card px-3 py-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {title ? <div className="text-xs font-semibold text-foreground">{title}</div> : null}

@@ -22,10 +22,7 @@ function resolvePermissions(permissionPrefix?: string, permissions?: ResourcePer
   } as ResourcePermissions;
 }
 
-export function useResourceConfig<
-  TData extends RowData,
-  TFormValues extends Record<string, unknown>,
->(props: {
+type ResourceConfigOverrides<TData extends RowData, TFormValues extends Record<string, unknown>> = {
   config?: ResourceConfig<TData, TFormValues>;
   title?: string;
   entityName?: string;
@@ -35,15 +32,29 @@ export function useResourceConfig<
   permissionPrefix?: string;
   permissions?: ResourcePermissions;
   rowActions?: RowActionConfig<TData>[];
-}) {
+};
+
+function resolveTableConfig<TData extends RowData, TFormValues extends Record<string, unknown>>(
+  props: ResourceConfigOverrides<TData, TFormValues>,
+) {
+  const config = props.config;
+  return {
+    columns: props.columns ?? config?.columns ?? [],
+    getRowId: props.getRowId ?? config?.getRowId ?? defaultGetRowId,
+    rowActions: props.rowActions ?? config?.rowActions,
+  };
+}
+
+export function useResourceConfig<
+  TData extends RowData,
+  TFormValues extends Record<string, unknown>,
+>(props: ResourceConfigOverrides<TData, TFormValues>) {
   const config = props.config;
   return {
     title: props.title ?? config?.title ?? "",
     entityName: props.entityName ?? config?.entityName ?? "Record",
-    columns: props.columns ?? config?.columns ?? [],
-    getRowId: props.getRowId ?? config?.getRowId ?? defaultGetRowId,
+    ...resolveTableConfig(props),
     form: props.form ?? config?.form,
-    rowActions: props.rowActions ?? config?.rowActions,
     permissions: resolvePermissions(
       props.permissionPrefix ?? config?.permissionPrefix,
       props.permissions ?? config?.permissions,

@@ -1,22 +1,13 @@
-import {
-  AmountField,
-  DateField,
-  PercentField,
-  QuantityField,
-  SelectField,
-  SwitchField,
-  TextAreaField,
-  TextField,
-} from "@/components/form";
+import type { ResourceMeta } from "./meta.api";
+
+type Widget = ResourceMeta["fields"][number]["widget"];
 export const COMPONENT_ALLOWLIST = {
-  text: TextField,
-  textarea: TextAreaField,
-  number: QuantityField,
-  decimal: AmountField,
-  select: SelectField,
-  "async-select": SelectField,
-  switch: SwitchField,
-  date: DateField,
-  percent: PercentField,
-} as const;
-export type AllowedWidget = keyof typeof COMPONENT_ALLOWLIST;
+  text: "text",
+  textarea: "textarea",
+  number: "quantity",
+  decimal: "text",
+  select: "select",
+  "async-select": "select",
+  switch: "switch",
+  date: "date",
+} as const satisfies Record<Widget, string>;

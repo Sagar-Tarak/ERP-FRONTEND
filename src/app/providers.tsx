@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { queryClient } from "@/config/query-client";
 import { AuthProvider } from "@/features/auth/context/AuthContext";
 import { useAppStore } from "@/stores";
+import { ThemeTokens } from "./ThemeTokens";
 
 export function AppProviders({ children }: PropsWithChildren) {
   const appTheme = useAppStore((s) => s.theme);
@@ -22,19 +23,25 @@ export function AppProviders({ children }: PropsWithChildren) {
         theme={{
           algorithm: appTheme === "dark" ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
           token: {
-            colorPrimary: "#4f46e5",
+            colorPrimary: appTheme === "dark" ? "#70c8cf" : "#116d7b",
             borderRadius: 6,
             fontFamily: "var(--font-sans, inherit)",
           },
+          components: {
+            Form: { itemMarginBottom: 20, labelFontSize: 13 },
+            Table: { headerBorderRadius: 6 },
+          },
         }}
       >
-        <AntdApp>
-          <TooltipProvider>
-            <ConfirmProvider>
-              <AuthProvider>{children}</AuthProvider>
-            </ConfirmProvider>
-          </TooltipProvider>
-        </AntdApp>
+        <ThemeTokens>
+          <AntdApp>
+            <TooltipProvider>
+              <ConfirmProvider>
+                <AuthProvider>{children}</AuthProvider>
+              </ConfirmProvider>
+            </TooltipProvider>
+          </AntdApp>
+        </ThemeTokens>
       </ConfigProvider>
     </QueryClientProvider>
   );

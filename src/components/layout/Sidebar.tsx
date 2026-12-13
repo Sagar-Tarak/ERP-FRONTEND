@@ -1,6 +1,6 @@
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { useAppStore } from "@/stores";
+import { useState } from "react";
 import { SidebarNavigation } from "./SidebarNavigation";
 
 export interface SidebarProps {
@@ -9,20 +9,31 @@ export interface SidebarProps {
 }
 
 export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
-  const sidebarCollapsed = useAppStore((state) => state.sidebarCollapsed);
-  const toggleSidebar = useAppStore((state) => state.toggleSidebar);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const expanded = hovered || focused;
   return (
     <>
-      <aside
-        className={cn(
-          "hidden shrink-0 border-r border-sidebar-border bg-sidebar transition-[width] duration-200 md:block",
-          sidebarCollapsed ? "w-16" : "w-60",
-        )}
-      >
-        <SidebarNavigation collapsed={sidebarCollapsed} onToggleCollapse={toggleSidebar} />
+      <aside className="relative hidden w-16 min-h-0 shrink-0 md:block">
+        <div
+          className={cn(
+            "absolute inset-y-0 left-0 z-30 overflow-hidden border-r border-sidebar-border bg-sidebar transition-[width,box-shadow] duration-200 motion-reduce:transition-none",
+            expanded ? "w-64 shadow-xl" : "w-16",
+          )}
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          onFocus={(event) => {
+            if (event.target.matches(":focus-visible")) setFocused(true);
+          }}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+          }}
+        >
+          <SidebarNavigation collapsed={!expanded} />
+        </div>
       </aside>
       <Sheet open={mobileOpen} onOpenChange={(open) => !open && onCloseMobile()}>
-        <SheetContent side="left" showCloseButton={false} className="w-64 p-0">
+        <SheetContent side="left" showCloseButton className="w-[min(20rem,calc(100vw-3rem))] p-0">
           <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
           <SidebarNavigation collapsed={false} onNavigate={onCloseMobile} />
         </SheetContent>

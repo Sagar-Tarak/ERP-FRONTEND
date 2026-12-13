@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { useNavigate } from "react-router";
-import { ArrowRight, LogOut, Moon, PanelLeft, Sun } from "lucide-react";
+import { ArrowRight, LogOut, Moon, Sun } from "lucide-react";
 import {
   CommandDialog,
   CommandEmpty,
@@ -34,7 +34,7 @@ export interface CommandPaletteProps {
 export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const navigate = useNavigate();
   const { navigation, logout } = useAuth();
-  const { theme, toggleTheme, toggleSidebar, resetAppStore } = useAppStore();
+  const { theme, toggleTheme, resetAppStore } = useAppStore();
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -85,10 +85,6 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
           <CommandItem onSelect={() => runAndClose(toggleTheme)}>
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             <span>Switch to {theme === "dark" ? "Light" : "Dark"} Mode</span>
-          </CommandItem>
-          <CommandItem onSelect={() => runAndClose(toggleSidebar)}>
-            <PanelLeft className="h-4 w-4" />
-            <span>Toggle Sidebar</span>
           </CommandItem>
           <CommandItem
             onSelect={() =>

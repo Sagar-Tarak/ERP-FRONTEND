@@ -10,7 +10,9 @@ export function getColumnCellStyle<TData extends RowData>(
 ): CSSProperties {
   const isPinned = column.getIsPinned();
   const size = column.getSize();
-  const isFixed = FIXED_COLUMN_IDS.has(column.id);
+  const isFixed =
+    FIXED_COLUMN_IDS.has(column.id) ||
+    (column.columnDef.meta as { compactFixed?: boolean } | undefined)?.compactFixed === true;
 
   return {
     width: size,

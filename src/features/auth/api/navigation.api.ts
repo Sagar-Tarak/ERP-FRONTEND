@@ -28,6 +28,14 @@ export const MASTER_KEYS = [
   "sac-codes",
   "terms-and-conditions",
   "reasons",
+  "brands",
+  "tax-sections",
+  "tds-payee-categories",
+  "tds-natures",
+  "currencies",
+  "storage-locations",
+  "exchange-rates",
+  "tds-payee-rates",
 ] as const;
 for (const key of MASTER_KEYS) destinations[`masters-${key}`] = `/masters/${key}`;
 const node: z.ZodType<NavigationNode> = z.lazy(() =>

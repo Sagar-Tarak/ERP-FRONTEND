@@ -37,6 +37,15 @@ import { CreateCompanyAdminModal } from "./company-table";
 import { CompanyUsersTab } from "./company-users-tab";
 import { companySchema, type CompanyFormValues } from "./company.schema";
 import { useToggleCompanyStatus } from "./use-company-detail";
+import type { CompanyDetails } from "./company.types";
+
+function subscriptionFormValues(companyId: string, subscription: CompanyDetails["subscription"]) {
+  return {
+    companyId,
+    planId: subscription?.planId ?? "",
+    status: (subscription?.status as AssignSubscriptionFormValues["status"]) ?? "active",
+  };
+}
 
 function CompanyDetailSkeleton() {
   return (
@@ -283,11 +292,7 @@ export default function CompanyDetailPage() {
         title={`Assign Plan — ${company.name}`}
         open={assignPlanOpen}
         onOpenChange={setAssignPlanOpen}
-        initialValues={{
-          companyId: company.id,
-          planId: subscription?.planId ?? "",
-          status: (subscription?.status as AssignSubscriptionFormValues["status"]) ?? "active",
-        }}
+        initialValues={subscriptionFormValues(company.id, subscription)}
         fields={assignPlanFields}
         schema={assignSubscriptionSchema}
         successMessage="Subscription updated"

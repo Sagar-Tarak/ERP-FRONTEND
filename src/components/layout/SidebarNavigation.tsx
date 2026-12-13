@@ -56,11 +56,12 @@ function SidebarLeafLink({
     <NavLink
       to={item.path}
       end={item.path === "/"}
+      aria-label={collapsed ? item.label : undefined}
       onClick={onNavigate}
       className={({ isActive }) =>
         cn(
-          "group relative flex h-9 items-center rounded-lg text-[13px] transition-all duration-150",
-          collapsed ? "justify-center px-2" : "gap-2.5 px-3",
+          "group relative flex h-10 w-full items-center rounded-lg text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring",
+          collapsed ? "justify-center px-1.5" : "gap-2.5 px-2.5",
           isActive
             ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
             : "font-normal text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
@@ -75,7 +76,7 @@ function SidebarLeafLink({
           {Icon ? (
             <Icon
               className={cn(
-                "h-[17px] w-[17px] shrink-0",
+                "h-4 w-4 shrink-0",
                 isActive
                   ? "text-sidebar-primary"
                   : "text-muted-foreground group-hover:text-sidebar-foreground",
@@ -117,8 +118,8 @@ function SidebarGroup({
 }) {
   const location = useLocation();
   const hasActiveChild = item.children?.some((child) => child.path === location.pathname) ?? false;
-  const [open, setOpen] = useState(hasActiveChild);
-  const isOpen = forceExpanded || open;
+  const [open, setOpen] = useState<boolean | null>(null);
+  const isOpen = forceExpanded || (open ?? hasActiveChild);
   const Icon = item.iconComponent;
   if (collapsed)
     return (
@@ -130,13 +131,13 @@ function SidebarGroup({
                 type="button"
                 aria-label={item.label}
                 className={cn(
-                  "flex h-9 w-full items-center justify-center rounded-lg text-sm",
+                  "flex h-10 w-full items-center justify-center rounded-lg text-[13px] focus-visible:outline-2 focus-visible:outline-sidebar-ring",
                   hasActiveChild
                     ? "bg-sidebar-accent text-sidebar-accent-foreground"
                     : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60",
                 )}
               >
-                {Icon ? <Icon className="h-[17px] w-[17px]" /> : null}
+                {Icon ? <Icon className="h-4 w-4" /> : null}
               </button>
             </DropdownMenuTrigger>
           </TooltipTrigger>
@@ -163,14 +164,17 @@ function SidebarGroup({
     <div>
       <button
         type="button"
-        onClick={() => setOpen((value) => !value)}
+        aria-expanded={isOpen}
+        onClick={() => setOpen(!isOpen)}
         className={cn(
-          "flex h-9 w-full items-center justify-between rounded-lg px-3 text-[13px]",
-          hasActiveChild ? "font-medium" : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60",
+          "flex h-10 w-full items-center justify-between rounded-lg px-2.5 text-[13px] font-medium focus-visible:outline-2 focus-visible:outline-sidebar-ring",
+          hasActiveChild
+            ? "text-sidebar-accent-foreground"
+            : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60",
         )}
       >
         <span className="flex items-center gap-2.5">
-          {Icon ? <Icon className="h-[17px] w-[17px] shrink-0 text-muted-foreground" /> : null}
+          {Icon ? <Icon className="h-4 w-4 shrink-0 text-muted-foreground" /> : null}
           <span>{item.label}</span>
         </span>
         {isOpen ? (
@@ -180,7 +184,7 @@ function SidebarGroup({
         )}
       </button>
       {isOpen ? (
-        <div className="mt-1 ml-5 space-y-0.5 border-l border-sidebar-border/80 pl-3">
+        <div className="mt-0.5 mb-1 ml-3.5 space-y-0.5 border-l border-sidebar-border/80 pl-2.5">
           {item.children?.map((child) =>
             child.path ? (
               <NavLink
@@ -189,7 +193,7 @@ function SidebarGroup({
                 onClick={onNavigate}
                 className={({ isActive }) =>
                   cn(
-                    "relative block rounded-md px-2.5 py-1.5 text-[13px]",
+                    "relative block rounded-md px-2 py-1 text-xs focus-visible:outline-2 focus-visible:outline-sidebar-ring",
                     isActive
                       ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
                       : "text-sidebar-foreground/70 hover:bg-sidebar-accent/60",
@@ -227,16 +231,19 @@ export function SidebarNavigation({
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <SidebarBrand collapsed={collapsed} isSuperAdmin={isSuperAdmin} />
       {!collapsed ? <SidebarSearch value={search} onChange={setSearch} /> : null}
-      <nav className="flex-1 space-y-4 overflow-y-auto px-2.5 py-3">
+      <nav
+        aria-label="Main navigation"
+        className="min-h-0 flex-1 space-y-4 overflow-y-auto px-2.5 py-3"
+      >
         {sections.length ? (
           sections.map((group) => (
-            <div key={group.section} className="space-y-1">
+            <div key={group.section} className="space-y-0.5">
               {!collapsed ? (
-                <div className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                <div className="px-2.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">
                   {group.section}
                 </div>
               ) : (
-                <div className="mx-auto my-1 h-px w-6 bg-sidebar-border" />
+                <div className="mx-auto my-1 h-px w-5 bg-sidebar-border" />
               )}
               {group.items.map((item) =>
                 item.children ? (

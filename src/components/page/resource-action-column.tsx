@@ -21,7 +21,7 @@ export function buildResourceActionColumn<TData extends RowData>(opts: {
   return helper.display({
     id: "__actions__",
     header: "Actions",
-    size: 120,
+    size: 92,
     enableSorting: false,
     enableHiding: false,
     enableResizing: false,
@@ -54,7 +54,7 @@ export function buildResourceActionColumn<TData extends RowData>(opts: {
                 size="icon-xs"
                 aria-label={`Delete ${opts.entityName}`}
                 onClick={() => opts.onDelete(record)}
-                className="text-destructive hover:text-destructive"
+                className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </Button>

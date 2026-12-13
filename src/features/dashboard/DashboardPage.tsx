@@ -34,6 +34,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ROUTES } from "@/constants";
 import type { Company } from "@/features/companies";
 import { useAuth } from "@/hooks";
+import type { CompanyMembership } from "@/types";
 import { formatDate } from "@/lib/format";
 import { usePlatformStatsQuery } from "./dashboard.api";
 
@@ -241,6 +242,22 @@ function ChartsSection({ overviewBarData, statusPieData, totalCompanies, isLoadi
   );
 }
 
+function ActiveCompanyCard({ company }: { company: CompanyMembership | null }) {
+  return (
+    <Card>
+      <CardHeader className="pb-2">
+        <CardDescription className="text-[11px] font-medium uppercase tracking-wider">
+          Active Company
+        </CardDescription>
+        <CardTitle className="text-base">{company?.name ?? "Not Assigned"}</CardTitle>
+      </CardHeader>
+      <CardContent className="text-xs text-muted-foreground">
+        {company ? `Slug: ${company.slug}` : "Contact your administrator."}
+      </CardContent>
+    </Card>
+  );
+}
+
 function CompanyWorkspaceDashboard() {
   const { user } = useAuth();
   const companies = user?.companies ?? [];
@@ -258,17 +275,7 @@ function CompanyWorkspaceDashboard() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="text-[11px] font-medium uppercase tracking-wider">
-              Active Company
-            </CardDescription>
-            <CardTitle className="text-base">{activeCompany?.name ?? "Not Assigned"}</CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-muted-foreground">
-            {activeCompany ? `Slug: ${activeCompany.slug}` : "Contact your administrator."}
-          </CardContent>
-        </Card>
+        <ActiveCompanyCard company={activeCompany} />
 
         <Card>
           <CardHeader className="pb-2">

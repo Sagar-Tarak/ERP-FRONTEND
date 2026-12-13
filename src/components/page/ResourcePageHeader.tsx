@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Plus } from "lucide-react";
 import { Can } from "@/components/auth/Can";
 import { Button } from "@/components/ui/button";
 import type { ResourcePermissions } from "./create-resource-config";
@@ -22,7 +23,7 @@ export function ResourcePageHeader({
       {canCreate ? (
         <Can permission={permission}>
           <Button type="button" size="sm" onClick={onCreate}>
-            New {entityName}
+            <Plus aria-hidden="true" className="size-4" /> Add {entityName}
           </Button>
         </Can>
       ) : null}

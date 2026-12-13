@@ -5,11 +5,14 @@ import { createCrudHooks, createOptionsFetcher } from "@/services/create-crud-ho
 import { useAuth } from "@/hooks";
 import { useResourceMeta, type ResourceMeta } from "@/features/meta/meta.api";
 import { buildFormZodSchema } from "@/features/meta/build-form-schema";
+import { COMPONENT_ALLOWLIST } from "@/features/meta/component-allowlist";
+import { editableFields, resourceCapabilities } from "@/features/meta/resource-capabilities";
 import type { FieldConfig } from "@/components/form";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getApiErrorMessage } from "@/services/api";
+import { getColumnValue } from "./column-value";
 
 type MasterRow = Record<string, unknown> & { id: string };
 type MasterValues = Record<string, unknown>;
@@ -22,11 +25,7 @@ function toField(field: ResourceMeta["fields"][number]): FieldConfig<MasterValue
     required: field.required,
     initialValue: field.initialValue,
   };
-  if (field.widget === "textarea") return { ...common, type: "textarea" };
-  if (field.widget === "number") return { ...common, type: "quantity" };
-  if (field.widget === "decimal") return { ...common, type: "amount" };
-  if (field.widget === "date") return { ...common, type: "date" };
-  if (field.widget === "switch") return { ...common, type: "switch" };
+  const type = COMPONENT_ALLOWLIST[field.widget];
   if (field.widget === "select" || field.widget === "async-select")
     return {
       ...common,
@@ -39,7 +38,7 @@ function toField(field: ResourceMeta["fields"][number]): FieldConfig<MasterValue
           }))
         : undefined,
     } as FieldConfig<MasterValues>;
-  return { ...common, type: "text" };
+  return { ...common, type } as FieldConfig<MasterValues>;
 }
 
 function makeColumns(meta: ResourceMeta) {
@@ -47,12 +46,28 @@ function makeColumns(meta: ResourceMeta) {
     meta.columns.map((definition) =>
       column.accessor(definition.key, {
         header: definition.header,
-        cell: ({ row }) =>
-          String(
-            row.original[definition.key] ??
-              definition.accessorFallback?.map((key) => row.original[key]).find(Boolean) ??
-              "",
-          ),
+        size: definition.key === "name" ? 240 : definition.type === "boolean" ? 112 : 160,
+        meta: { compactFixed: definition.key !== "name" },
+        cell: ({ row }) => {
+          const value = getColumnValue(row.original, definition);
+          if (definition.type === "boolean" && typeof value === "boolean")
+            return (
+              <span
+                className={
+                  value
+                    ? "inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
+                    : "inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground"
+                }
+              >
+                {value ? "Active" : "Inactive"}
+              </span>
+            );
+          return value === null || value === undefined || value === "" ? (
+            <span className="text-muted-foreground">—</span>
+          ) : (
+            String(value)
+          );
+        },
       }),
     ),
   );
@@ -60,15 +75,12 @@ function makeColumns(meta: ResourceMeta) {
 
 export default function MasterPage({ resource }: { resource: string }) {
   const { user } = useAuth();
-  const query = useResourceMeta(
-    resource,
-    user?.companyId,
-    (user as { authorityRevision?: number } | null)?.authorityRevision,
-  );
+  const query = useResourceMeta(resource, user?.companyId, user?.authorityRevision);
   const meta = query.data;
   const config = useMemo(() => {
     if (!meta) return undefined;
     const fields = meta.fields.map(toField);
+    const editable = editableFields(meta.fields);
     return createResourceConfig<MasterRow, MasterValues>({
       title: meta.label,
       entityName: meta.label,
@@ -82,6 +94,10 @@ export default function MasterPage({ resource }: { resource: string }) {
       form: {
         fields,
         schema: buildFormZodSchema(meta),
+        editFields: editable.map(toField),
+        editSchema: buildFormZodSchema({
+          fields: editable.map((field) => ({ ...field, required: false })),
+        }),
         mapRecordToForm: (row) =>
           Object.fromEntries(fields.map((field) => [field.name, row[field.name]])),
       },
@@ -93,6 +109,7 @@ export default function MasterPage({ resource }: { resource: string }) {
       endpoint: meta.endpoint,
       queryKey: ["masters", resource],
     });
+    const capabilities = resourceCapabilities(meta.permissions, meta.noDelete);
     const clean = (values: MasterValues, update = false) =>
       Object.fromEntries(
         Object.entries(values).filter(
@@ -104,10 +121,14 @@ export default function MasterPage({ resource }: { resource: string }) {
       );
     return {
       ...base,
-      create: (values: MasterValues) => base.create(clean(values) as Partial<MasterValues>),
-      update: (id: string, values: MasterValues) =>
-        base.update(id, clean(values, true) as Partial<MasterValues>),
-      remove: meta.noDelete ? undefined : base.remove,
+      create: capabilities.create
+        ? (values: MasterValues) => base.create(clean(values) as Partial<MasterValues>)
+        : undefined,
+      update: capabilities.update
+        ? (id: string, values: MasterValues) =>
+            base.update(id, clean(values, true) as Partial<MasterValues>)
+        : undefined,
+      remove: capabilities.delete ? base.remove : undefined,
     };
   }, [meta, resource]);
   if (query.isLoading) return <Skeleton className="h-96 w-full" />;

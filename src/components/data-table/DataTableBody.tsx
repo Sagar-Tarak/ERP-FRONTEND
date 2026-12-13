@@ -36,7 +36,7 @@ function DataTableRowInner<TData extends RowData>({
       onClick={onRowClick ? () => onRowClick(row.original) : undefined}
       onDoubleClick={onRowDoubleClick ? () => onRowDoubleClick(row.original) : undefined}
       style={style}
-      className={`flex w-full items-center border-b border-border/40 transition-colors hover:bg-muted/30 ${
+      className={`flex w-full items-center border-b border-border/60 bg-card transition-colors hover:bg-muted/50 ${
         onRowClick || onRowDoubleClick ? "cursor-pointer" : ""
       } ${isSelected ? "bg-primary/5" : ""} ${customClassName}`}
     >

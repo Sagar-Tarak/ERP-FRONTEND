@@ -58,6 +58,10 @@ export const resourceMetaSchema = z
         filterable: z.boolean().optional(),
         enumValues: z.array(z.string()).optional(),
         accessorFallback: z.array(z.string()).optional(),
+        displayPath: z
+          .string()
+          .regex(/^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)*$/)
+          .optional(),
       }),
     ),
     fields: z.array(fieldSchema),

@@ -160,7 +160,8 @@ function renderFieldNode<TValues extends Record<string, unknown>>(
     );
   }
 
-  const colProps = { span: field.colSpan ?? 24 };
+  const fullWidth = field.type === "textarea" || field.type === "dateRange";
+  const colProps = { xs: 24, sm: field.colSpan ?? (fullWidth ? 24 : 12) };
   const fieldSchema =
     "zodSchema" in field && field.zodSchema
       ? field.zodSchema
@@ -212,7 +213,7 @@ export function BaseForm<TValues extends Record<string, unknown> = Record<string
   headerExtra,
   open = false,
   onOpenChange,
-  modalSize = "md",
+  modalSize = "lg",
   drawerSize = "md",
   drawerSide = "right",
   fields,

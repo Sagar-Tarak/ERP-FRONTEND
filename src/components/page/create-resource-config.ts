@@ -16,6 +16,8 @@ export interface ResourceFormConfig<
   drawerSide?: AppDrawerSide;
   fields: FieldConfig<TFormValues>[];
   schema?: ZodObject<ZodRawShape>;
+  editFields?: FieldConfig<TFormValues>[];
+  editSchema?: ZodObject<ZodRawShape>;
   mapRecordToForm?: (record: TData) => Partial<TFormValues>;
 }
 

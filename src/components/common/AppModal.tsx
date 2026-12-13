@@ -61,12 +61,17 @@ export function AppModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={showCloseButton}
-        className={cn(SIZE_CLASSES[size], "gap-0 overflow-hidden p-0", className)}
+        className={cn(SIZE_CLASSES[size], "gap-0 overflow-hidden p-0 shadow-xl", className)}
         onInteractOutside={closeOnOutsideClick ? undefined : (e) => e.preventDefault()}
       >
         <AppModalHeader title={title} description={description} />
 
-        <div className={cn("max-h-[75vh] overflow-y-auto px-6 py-4", bodyClassName)}>
+        <div
+          className={cn(
+            "max-h-[min(75dvh,48rem)] overflow-y-auto px-4 py-5 sm:px-6",
+            bodyClassName,
+          )}
+        >
           {children}
         </div>
 

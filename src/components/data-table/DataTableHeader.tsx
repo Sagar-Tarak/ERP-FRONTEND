@@ -14,7 +14,7 @@ function DataTableHeaderInner<TData extends RowData>({
   enableColumnResizing = true,
 }: DataTableHeaderProps<TData>) {
   return (
-    <thead className="sticky top-0 z-20 grid bg-muted/35 backdrop-blur-md">
+    <thead className="sticky top-0 z-20 grid bg-card">
       {table.getHeaderGroups().map((headerGroup) => (
         <tr key={headerGroup.id} className="flex w-full border-b border-border/60">
           {headerGroup.headers.map((header) => {
@@ -26,32 +26,40 @@ function DataTableHeaderInner<TData extends RowData>({
               <th
                 key={header.id}
                 colSpan={header.colSpan}
+                aria-sort={
+                  sortDir === "asc" ? "ascending" : sortDir === "desc" ? "descending" : undefined
+                }
                 style={getColumnCellStyle(header.column, true)}
-                className={`group flex h-8.5 select-none items-center justify-between px-3 text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground/85 ${
-                  isPinned ? "bg-muted/95 shadow-[1px_0_0_0_var(--border)]" : ""
+                className={`group flex h-10 select-none items-center justify-between px-3 text-left text-[11px] font-semibold uppercase tracking-wide text-muted-foreground ${
+                  isPinned ? "bg-card shadow-[1px_0_0_0_var(--border)]" : ""
                 }`}
               >
                 {header.isPlaceholder ? null : (
-                  <div
-                    onClick={canSort ? header.column.getToggleSortingHandler() : undefined}
-                    className={`flex min-w-0 flex-1 items-center gap-1.5 ${
-                      canSort ? "cursor-pointer hover:text-foreground" : ""
-                    }`}
-                  >
-                    <span className="truncate">
-                      <table.FlexRender header={header} />
-                    </span>
+                  <div className="flex min-w-0 flex-1 items-center">
                     {canSort ? (
-                      <span className="shrink-0 text-muted-foreground/60">
-                        {sortDir === "asc" ? (
-                          <ArrowUp className="h-3 w-3 text-foreground" />
-                        ) : sortDir === "desc" ? (
-                          <ArrowDown className="h-3 w-3 text-foreground" />
-                        ) : (
-                          <ArrowUpDown className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
-                        )}
+                      <button
+                        type="button"
+                        onClick={header.column.getToggleSortingHandler()}
+                        className="flex min-w-0 items-center gap-1.5 rounded-sm text-left hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                      >
+                        <span className="truncate">
+                          <table.FlexRender header={header} />
+                        </span>
+                        <span className="shrink-0 text-muted-foreground/60">
+                          {sortDir === "asc" ? (
+                            <ArrowUp className="h-3 w-3 text-foreground" />
+                          ) : sortDir === "desc" ? (
+                            <ArrowDown className="h-3 w-3 text-foreground" />
+                          ) : (
+                            <ArrowUpDown className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100" />
+                          )}
+                        </span>
+                      </button>
+                    ) : (
+                      <span className="truncate">
+                        <table.FlexRender header={header} />
                       </span>
-                    ) : null}
+                    )}
                   </div>
                 )}
 

@@ -13,6 +13,7 @@ export interface CompanyMembership {
 
 export interface AuthUser {
   companyId?: string | null;
+  authorityRevision?: number;
   id: string;
   name: string;
   email: string;

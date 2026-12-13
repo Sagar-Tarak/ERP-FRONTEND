@@ -127,7 +127,7 @@ export function DataTable<TData extends RowData>({
   title,
   maxHeight = "calc(100vh - 220px)",
   virtualized = true,
-  estimateRowHeight = 38,
+  estimateRowHeight = 42,
   overscan = 8,
   dynamicRowHeight = false,
   className = "",
@@ -240,7 +240,7 @@ export function DataTable<TData extends RowData>({
 
   return (
     <div
-      className={`flex flex-col overflow-hidden rounded-lg border border-border/60 bg-background ${className}`}
+      className={`flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card text-card-foreground ${className}`}
     >
       {enableToolbar ? (
         <DataTableToolbar
@@ -273,7 +273,7 @@ export function DataTable<TData extends RowData>({
 
       <div
         ref={scrollContainerRef}
-        style={{ maxHeight, minHeight: 240 }}
+        style={{ maxHeight }}
         className="relative flex w-full flex-1 flex-col overflow-auto"
       >
         <table
