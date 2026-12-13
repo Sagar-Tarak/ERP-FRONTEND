@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { NavigationNode } from "@/config/navigation";
 const destinations: Record<string, string> = {
   dashboard: "/",
+  "purchase-requests": "/purchase-requests",
   companies: "/companies",
   plans: "/plans",
   "feature-flags": "/feature-flags",

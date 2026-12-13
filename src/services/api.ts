@@ -5,6 +5,7 @@ import type { ApiEnvelope, ApiErrorResponse } from "@/types";
 
 export const api = axios.create({
   baseURL: env.apiBaseUrl,
+  timeout: 15_000,
   headers: {
     "Content-Type": "application/json",
   },
@@ -46,7 +47,10 @@ api.interceptors.response.use(
   (response) => response,
   (error: unknown) => {
     if (error instanceof AxiosError && error.response?.status === 401) {
-      unauthorizedHandler?.();
+      const requestUrl = error.config?.url ?? "";
+      if (!requestUrl.includes("/me") && !requestUrl.includes("/auth/")) {
+        unauthorizedHandler?.();
+      }
     }
     if (error instanceof AxiosError && error.response?.status === 403) {
       void queryClient.invalidateQueries({ queryKey: ["auth", "session"] });

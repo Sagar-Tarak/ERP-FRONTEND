@@ -9,6 +9,7 @@ export function mapSessionUser(sessionUser: SessionUser): AuthUser {
     id: sessionUser.id,
     companyId: sessionUser.companyId,
     authorityRevision: sessionUser.authorityRevision,
+    workflowPolicy: sessionUser.workflowPolicy,
     name: sessionUser.name,
     email: sessionUser.email,
     isSuperAdmin: sessionUser.isSuperAdmin ?? roles.includes("SUPER_ADMIN"),

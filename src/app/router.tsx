@@ -6,6 +6,12 @@ import { ROUTES } from "@/constants/routes";
 
 import { MASTER_KEYS } from "@/features/auth/api/navigation.api";
 const MasterPage = lazy(() => import("@/features/masters/MasterPage"));
+const PurchaseRequestsPage = lazy(
+  () => import("@/features/purchase-requests/PurchaseRequestsPage"),
+);
+const PurchaseRequestFormPage = lazy(
+  () => import("@/features/purchase-requests/PurchaseRequestFormPage"),
+);
 const LoginPage = lazy(() => import("@/features/auth/pages/LoginPage"));
 const DashboardPage = lazy(() => import("@/features/dashboard/DashboardPage"));
 const CompaniesPage = lazy(() => import("@/features/companies/CompaniesPage"));
@@ -30,6 +36,21 @@ const PROTECTED_ROUTES: AppRouteEntry[] = [
     navigationKey: `masters-${key}`,
   })),
   { path: ROUTES.HOME, element: <DashboardPage />, navigationKey: "dashboard" },
+  {
+    path: ROUTES.PURCHASE_REQUESTS,
+    element: <PurchaseRequestsPage />,
+    navigationKey: "purchase-requests",
+  },
+  {
+    path: `${ROUTES.PURCHASE_REQUESTS}/new`,
+    element: <PurchaseRequestFormPage />,
+    navigationKey: "purchase-requests",
+  },
+  {
+    path: `${ROUTES.PURCHASE_REQUESTS}/:id`,
+    element: <PurchaseRequestFormPage />,
+    navigationKey: "purchase-requests",
+  },
   { path: ROUTES.COMPANIES, element: <CompaniesPage />, navigationKey: "companies" },
   { path: ROUTES.COMPANY_DETAIL, element: <CompanyDetailPage />, navigationKey: "companies" },
   { path: ROUTES.PLANS, element: <PlansPage />, navigationKey: "plans" },

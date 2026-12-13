@@ -31,6 +31,7 @@ function toField(field: ResourceMeta["fields"][number]): FieldConfig<MasterValue
       ...common,
       type: "select",
       options: field.options,
+      cacheKey: field.lookupEndpoint,
       fetchOptions: field.lookupEndpoint
         ? createOptionsFetcher<MasterRow>(field.lookupEndpoint, (row) => ({
             value: row.id,

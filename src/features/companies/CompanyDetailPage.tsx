@@ -2,7 +2,16 @@ import { CompanyAccessTab } from "@/features/access/CompanyAccessTab";
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Building2, CreditCard, Pencil, Power, ToggleRight, Users } from "lucide-react";
+import {
+  ArrowLeft,
+  Building2,
+  CreditCard,
+  Pencil,
+  Power,
+  ShieldCheck,
+  ToggleRight,
+  Users,
+} from "lucide-react";
 import { AppTabs, StatusBadge, type AppTabItem } from "@/components/common";
 import { BaseForm, type FieldConfig } from "@/components/form";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -71,61 +80,131 @@ function CompanyDetailHeader({
   onToggleStatus: () => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-center gap-3">
-        <Button variant="outline" size="icon-sm" asChild>
-          <Link to="/companies" aria-label="Back to companies">
-            <ArrowLeft className="h-4 w-4" />
+    <div className="overflow-hidden rounded-lg border bg-card">
+      <div className="h-1 bg-primary" />
+      <div className="px-4 py-4 sm:px-5">
+        <div className="mb-3 flex items-center gap-2 text-xs text-muted-foreground">
+          <Link to="/companies" className="hover:text-foreground">
+            Companies
           </Link>
-        </Button>
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-semibold tracking-tight">{company.name}</h1>
-            <StatusBadge status={company.isActive ? "active" : "suspended"} />
+          <span aria-hidden="true">/</span>
+          <span className="truncate text-foreground">Company details</span>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <Button variant="outline" size="icon-sm" asChild>
+              <Link to="/companies" aria-label="Back to companies">
+                <ArrowLeft className="h-4 w-4" />
+              </Link>
+            </Button>
+            <span
+              aria-hidden="true"
+              className="hidden size-12 shrink-0 items-center justify-center rounded-lg border border-primary/15 bg-primary/10 text-base font-semibold uppercase text-primary sm:flex"
+            >
+              {company.name.slice(0, 2)}
+            </span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="break-words text-xl font-semibold tracking-tight sm:text-2xl">
+                  {company.name}
+                </h1>
+                <StatusBadge status={company.isActive ? "active" : "suspended"} />
+              </div>
+              <p className="mt-1 break-words text-xs text-muted-foreground">
+                {company.email ?? "No email"}
+                {company.city ? ` • ${company.city}` : ""}
+              </p>
+            </div>
           </div>
-          <p className="text-xs text-muted-foreground">
-            {company.email ?? "No email"}
-            {company.city ? ` • ${company.city}` : ""}
-          </p>
+
+          <div className="flex items-center gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={onEdit}>
+              <Pencil className="h-3.5 w-3.5" />
+              Edit Company
+            </Button>
+            <Button
+              type="button"
+              variant={company.isActive ? "outline" : "default"}
+              size="sm"
+              onClick={onToggleStatus}
+            >
+              <Power className="h-3.5 w-3.5" />
+              {company.isActive ? "Suspend" : "Activate"}
+            </Button>
+          </div>
         </div>
       </div>
-
-      <div className="flex items-center gap-2">
-        <Button type="button" variant="outline" size="sm" onClick={onEdit}>
-          <Pencil className="h-3.5 w-3.5" />
-          Edit Company
-        </Button>
-        <Button
-          type="button"
-          variant={company.isActive ? "outline" : "default"}
-          size="sm"
-          onClick={onToggleStatus}
-        >
-          <Power className="h-3.5 w-3.5" />
-          {company.isActive ? "Suspend" : "Activate"}
-        </Button>
-      </div>
     </div>
+  );
+}
+
+function CompanyFeaturePanel({
+  companyId,
+  companyName,
+}: {
+  companyId: string;
+  companyName: string;
+}) {
+  const notify = useNotify();
+  const featuresQuery = useFeaturesQuery();
+  const overridesQuery = useCompanyOverridesQuery(companyId);
+  const mutation = useUpsertOverrideMutation();
+  const overrideMap = useMemo(
+    () => new Map((overridesQuery.data ?? []).map((item) => [item.featureKey, item.isEnabled])),
+    [overridesQuery.data],
+  );
+  if (featuresQuery.isLoading || overridesQuery.isLoading)
+    return <Skeleton className="h-48 w-full" />;
+  const error = featuresQuery.error ?? overridesQuery.error;
+  if (error)
+    return (
+      <Alert variant="destructive">
+        <AlertTitle>Could not load feature flags</AlertTitle>
+        <AlertDescription>
+          {getApiErrorMessage(error)}{" "}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              void featuresQuery.refetch();
+              void overridesQuery.refetch();
+            }}
+          >
+            Retry
+          </Button>
+        </AlertDescription>
+      </Alert>
+    );
+  return (
+    <CompanyFeaturesTab
+      companyName={companyName}
+      features={featuresQuery.data ?? []}
+      overrideMap={overrideMap}
+      isPending={mutation.isPending}
+      onToggleFeature={async (feature, checked) => {
+        try {
+          await mutation.mutateAsync({ companyId, featureKey: feature.key, isEnabled: checked });
+          notify.success(`${feature.name} ${checked ? "enabled" : "disabled"}`);
+        } catch (error) {
+          notify.error(getApiErrorMessage(error));
+        }
+      }}
+    />
   );
 }
 
 export default function CompanyDetailPage() {
   const { id } = useParams<{ id: string }>();
   const queryClient = useQueryClient();
-  const notify = useNotify();
-
   const [editOpen, setEditOpen] = useState(false);
   const [createAdminOpen, setCreateAdminOpen] = useState(false);
   const [assignPlanOpen, setAssignPlanOpen] = useState(false);
 
   const detailsQuery = useCompanyDetailsQuery(id);
   const plansQuery = usePlansQuery();
-  const featuresQuery = useFeaturesQuery();
-  const overridesQuery = useCompanyOverridesQuery(id ?? null);
 
   const updateCompanyMutation = useUpdateCompanyMutation();
   const assignPlanMutation = useAssignSubscriptionMutation();
-  const upsertOverrideMutation = useUpsertOverrideMutation();
 
   const details = detailsQuery.data;
   const company = details?.company;
@@ -133,14 +212,6 @@ export default function CompanyDetailPage() {
   const subscription = details?.subscription ?? null;
 
   const { toggleStatus } = useToggleCompanyStatus();
-
-  const overrideMap = useMemo(() => {
-    const map = new Map<string, boolean>();
-    for (const o of overridesQuery.data ?? []) {
-      map.set(o.featureKey, o.isEnabled);
-    }
-    return map;
-  }, [overridesQuery.data]);
 
   const assignPlanFields = useMemo<FieldConfig<AssignSubscriptionFormValues>[]>(
     () => [
@@ -181,6 +252,16 @@ export default function CompanyDetailPage() {
         <AlertTitle>Failed to load company</AlertTitle>
         <AlertDescription>
           {detailsQuery.error ? getApiErrorMessage(detailsQuery.error) : "Company not found"}
+          {detailsQuery.error ? (
+            <Button
+              variant="outline"
+              size="sm"
+              className="ml-3"
+              onClick={() => void detailsQuery.refetch()}
+            >
+              Retry
+            </Button>
+          ) : null}
         </AlertDescription>
       </Alert>
     );
@@ -190,6 +271,7 @@ export default function CompanyDetailPage() {
     {
       key: "access",
       label: "Access & Audit",
+      icon: ShieldCheck,
       content: <CompanyAccessTab companyId={company.id} />,
     },
     {
@@ -228,31 +310,12 @@ export default function CompanyDetailPage() {
       key: "features",
       label: "Feature Flags",
       icon: ToggleRight,
-      content: (
-        <CompanyFeaturesTab
-          companyName={company.name}
-          features={featuresQuery.data ?? []}
-          overrideMap={overrideMap}
-          isPending={upsertOverrideMutation.isPending}
-          onToggleFeature={async (feature, checked) => {
-            try {
-              await upsertOverrideMutation.mutateAsync({
-                companyId: company.id,
-                featureKey: feature.key,
-                isEnabled: checked,
-              });
-              notify.success(`${feature.name} ${checked ? "enabled" : "disabled"}`);
-            } catch (err) {
-              notify.error(getApiErrorMessage(err));
-            }
-          }}
-        />
-      ),
+      content: <CompanyFeaturePanel companyId={company.id} companyName={company.name} />,
     },
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <CompanyDetailHeader
         company={company}
         onEdit={() => setEditOpen(true)}
@@ -261,7 +324,14 @@ export default function CompanyDetailPage() {
 
       <CompanySummaryCards company={company} members={members} subscription={subscription} />
 
-      <AppTabs urlParam="tab" items={tabItems} />
+      <AppTabs
+        urlParam="tab"
+        items={tabItems}
+        variant="line"
+        keepMounted
+        className="min-w-0"
+        listClassName="h-11 max-w-[calc(100vw-6rem)] justify-start gap-3 overflow-x-auto [&_button]:px-3"
+      />
 
       <BaseForm<CompanyFormValues>
         mode="modal"

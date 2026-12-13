@@ -14,7 +14,12 @@ export function SidebarFooter({
 }) {
   return (
     <div className="border-t border-sidebar-border/80 bg-muted/20 p-2">
-      <div className={cn("flex items-center gap-1.5", collapsed ? "justify-center" : "justify-between")}>
+      <div
+        className={cn(
+          "flex items-center gap-1.5",
+          collapsed ? "justify-center" : "justify-between",
+        )}
+      >
         {!collapsed && isSuperAdmin ? (
           <div className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md bg-sidebar-accent/70 px-2 py-1 text-[11px]">
             <ShieldCheck className="h-3 w-3 shrink-0 text-sidebar-primary" />

@@ -5,6 +5,7 @@ import { navigationSchema } from "./navigation.api";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { api } from "@/services/api";
 import type { BetterAuthSessionResponse, SignInPayload } from "../types/auth.types";
+import { workflowPolicySchema } from "@/features/access/workflow-policy";
 
 export const AUTH_QUERY_KEYS = {
   all: ["auth"] as const,
@@ -48,8 +49,8 @@ export function useSessionQuery() {
     queryFn: getSession,
     retry: false,
     staleTime: 0,
-    refetchInterval: 30_000,
-    refetchOnWindowFocus: "always",
+    refetchInterval: (query) => (query.state.data ? 30_000 : false),
+    refetchOnWindowFocus: (query) => (query.state.data ? "always" : false),
   });
 }
 
@@ -59,7 +60,7 @@ export function useSignInMutation() {
   });
 }
 
-const bootstrapSchema = z.object({
+export const bootstrapSchema = z.object({
   session: z.object({ id: z.string(), userId: z.string(), expiresAt: z.string() }),
   user: z.object({
     id: z.string(),
@@ -70,6 +71,7 @@ const bootstrapSchema = z.object({
     permissions: z.array(z.string()),
     companyId: z.string().nullable(),
     authorityRevision: z.number().int(),
+    workflowPolicy: workflowPolicySchema,
     contextError: z.string().nullable(),
     companies: z.array(
       z.object({

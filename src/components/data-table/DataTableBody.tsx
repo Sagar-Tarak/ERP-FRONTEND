@@ -205,7 +205,8 @@ export function DataTableBody<TData extends RowData>({
     );
   }
 
-  if (!virtualized) {
+  // Render rows while the virtualizer has no measured viewport.
+  if (!virtualized || virtualizer.getVirtualItems().length === 0) {
     return (
       <tbody className="grid">
         {rows.map((row) => (

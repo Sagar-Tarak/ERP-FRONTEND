@@ -1,10 +1,11 @@
 import { useMemo } from "react";
-import { Building2, Calculator, Hash, CalendarDays } from "lucide-react";
+import { Building2, Calculator, CalendarDays, Hash, Shield } from "lucide-react";
 import { AppTabs, type AppTabItem } from "@/components/common";
 import { BaseForm } from "@/components/form";
 import { AppPageContainer } from "@/components/pro";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CompanyRolesAccessTab } from "@/features/access/CompanyRolesAccessTab";
 import { useAuth } from "@/hooks/use-auth";
 import { companySchema, mapCompanyToForm, type CompanyFormValues } from "@/features/companies";
 import { getApiErrorMessage } from "@/services/api";
@@ -137,6 +138,16 @@ export default function CompanySettingsPage() {
             label: "Document Numbering",
             icon: Hash,
             content: <DocumentNumberingTab />,
+          },
+        ]
+      : []),
+    ...(can("members:manage")
+      ? [
+          {
+            key: "access",
+            label: "Roles & Permissions",
+            icon: Shield,
+            content: <CompanyRolesAccessTab />,
           },
         ]
       : []),

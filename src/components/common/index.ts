@@ -9,3 +9,5 @@ export type { ConfirmModalProps, ConfirmOptions, ConfirmVariant } from "./Confir
 export { StatusBadge } from "./StatusBadge";
 export type { StatusBadgeProps, StatusConfigEntry, StatusTone } from "./StatusBadge";
 export { EmptyState, ErrorState, LoadingState } from "./AsyncState";
+export { ReasonActionModal } from "./ReasonActionModal";
+export type { ReasonActionModalProps } from "./ReasonActionModal";

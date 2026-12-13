@@ -32,15 +32,15 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     setUnauthorizedHandler(() => {
+      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== "auth" });
       queryClient.setQueryData(AUTH_QUERY_KEYS.session, null);
-      queryClient.clear();
     });
     return () => setUnauthorizedHandler(null);
   }, []);
 
   const logout = useCallback(() => {
+    queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== "auth" });
     queryClient.setQueryData(AUTH_QUERY_KEYS.session, null);
-    queryClient.clear();
     void signOut().catch(() => undefined);
   }, []);
 

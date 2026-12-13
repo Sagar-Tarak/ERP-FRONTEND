@@ -1,3 +1,5 @@
+import type { WorkflowPolicy } from "@/features/access/workflow-policy";
+
 export type Permission = "*" | `${string}:${string}`;
 
 export type FieldAccess = "edit" | "readonly" | "hidden";
@@ -14,6 +16,7 @@ export interface CompanyMembership {
 export interface AuthUser {
   companyId?: string | null;
   authorityRevision?: number;
+  workflowPolicy?: WorkflowPolicy;
   id: string;
   name: string;
   email: string;

@@ -1,5 +1,6 @@
 import type { NavigationNode } from "@/config/navigation";
 import type { CompanyMembership } from "@/types";
+import type { WorkflowPolicy } from "@/features/access/workflow-policy";
 
 export interface SignInPayload {
   email: string;
@@ -10,6 +11,7 @@ export interface SessionUser {
   companyId?: string | null;
   contextError?: string | null;
   authorityRevision?: number;
+  workflowPolicy?: WorkflowPolicy;
   id: string;
   name: string;
   email: string;

@@ -1,5 +1,7 @@
 export { BaseForm } from "./BaseForm";
 export type { BaseFormProps, FieldConfig, FormTabConfig } from "./BaseForm";
+export { LineItemsEditor } from "./LineItemsEditor";
+export type { LineItemColumn, LineItemsEditorProps } from "./LineItemsEditor";
 export {
   AmountField,
   CodeField,

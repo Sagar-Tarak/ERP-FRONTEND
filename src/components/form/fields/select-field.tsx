@@ -16,6 +16,7 @@ export interface SelectFieldProps
   label?: string;
   loading?: boolean;
   fetchOptions?: (search: string) => Promise<SelectOption[]>;
+  cacheKey?: string;
   searchDebounceMs?: number;
 }
 export function SelectField({
@@ -28,6 +29,7 @@ export function SelectField({
   showSearch = true,
   allowClear = true,
   fetchOptions,
+  cacheKey,
   searchDebounceMs = 300,
   options,
   fieldProps,
@@ -37,7 +39,11 @@ export function SelectField({
   const debouncedSearch = useDebounce(search, searchDebounceMs);
   const isAsync = Boolean(fetchOptions);
   const asyncQuery = useQuery({
-    queryKey: ["async-select", String(props.name ?? label ?? "select"), debouncedSearch],
+    queryKey: [
+      "async-select",
+      cacheKey ?? String(props.name ?? label ?? "select"),
+      debouncedSearch,
+    ],
     queryFn: () => fetchOptions!(debouncedSearch),
     enabled: isAsync,
   });

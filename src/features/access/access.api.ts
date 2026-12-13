@@ -1,9 +1,11 @@
 import { z } from "zod";
 import { getApi, postApi, putApi } from "@/services/api";
 import { navigationSchema } from "@/features/auth/api/navigation.api";
+import { workflowPolicySchema } from "./workflow-policy";
 const permission = z.object({
   key: z.string(),
   module: z.string(),
+  entitlement: z.string(),
   entity: z.string(),
   action: z.string(),
   label: z.string(),
@@ -13,6 +15,12 @@ const role = z.object({ role: z.string(), permissions: z.array(z.string()) });
 export const accessSchema = z.object({
   revision: z.number().int(),
   enabledModules: z.array(z.string()),
+  workflowPolicy: workflowPolicySchema,
+  granularEntitlements: z.boolean(),
+  workflowPresets: z.record(
+    z.string(),
+    z.object({ enabledModules: z.array(z.string()), workflowPolicy: workflowPolicySchema }),
+  ),
   roles: z.array(role),
   catalog: z.object({
     modules: z.array(z.object({ key: z.string(), label: z.string() })),
@@ -55,30 +63,31 @@ export type AccessPreview = z.infer<typeof previewAccessSchema>;
 export async function getAccess(id: string) {
   return accessSchema.parse(await getApi<unknown>(`/companies/${encodeURIComponent(id)}/access`));
 }
-export async function saveAccess(
+export async function saveCompanyModules(
   id: string,
-  value: Pick<CompanyAccess, "revision" | "enabledModules" | "roles">,
+  value: Pick<CompanyAccess, "revision" | "enabledModules" | "workflowPolicy">,
 ) {
   return accessSchema.parse(
-    await putApi<unknown>(`/companies/${encodeURIComponent(id)}/access`, value),
+    await putApi<unknown>(`/companies/${encodeURIComponent(id)}/access/modules`, value),
   );
 }
-export async function saveMemberAccess(
-  id: string,
+export async function getCurrentCompanyAccess() {
+  return accessSchema.parse(await getApi<unknown>("/companies/current/access"));
+}
+export async function saveCurrentCompanyRoles(value: Pick<CompanyAccess, "revision" | "roles">) {
+  return accessSchema.parse(await putApi<unknown>("/companies/current/access/roles", value));
+}
+export async function saveCurrentMemberAccess(
   member: CompanyAccess["members"][number],
   revision: number,
 ) {
   return accessSchema.parse(
-    await putApi<unknown>(
-      `/companies/${encodeURIComponent(id)}/access/members/${encodeURIComponent(member.id)}`,
-      {
-        revision,
-        role: member.role,
-        isActive: member.isActive,
-        directDenials: member.directDenials,
-        isPrimary: member.isPrimary,
-      },
-    ),
+    await putApi<unknown>(`/companies/current/access/members/${encodeURIComponent(member.id)}`, {
+      revision,
+      role: member.role,
+      isActive: member.isActive,
+      directDenials: member.directDenials,
+    }),
   );
 }
 export async function previewAccess(
