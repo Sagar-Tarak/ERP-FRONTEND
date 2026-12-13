@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { slugify } from "@/lib/format";
+import { createQueryKeys } from "@/config/query-keys";
 import { api } from "@/services/api";
 import { createCrudHooks } from "@/services/create-crud-hooks";
 import type { ApiEnvelope } from "@/types";
@@ -7,8 +8,8 @@ import type { AssignSubscriptionFormValues, PlanFormValues } from "./plan.schema
 import type { CompanySubscription, Plan } from "./plan.types";
 
 export const PLANS_QUERY_KEYS = {
-  plans: ["platform", "plans"] as const,
-  subscriptions: ["platform", "subscriptions"] as const,
+  plans: [...createQueryKeys("platform").all, "plans"] as const,
+  subscriptions: [...createQueryKeys("platform").all, "subscriptions"] as const,
 };
 
 export const plansApi = createCrudHooks<Plan, PlanFormValues>({

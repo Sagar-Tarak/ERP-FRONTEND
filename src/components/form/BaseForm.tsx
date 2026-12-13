@@ -3,8 +3,6 @@ import { ProForm, ProFormDependency, type ProFormInstance } from "@ant-design/pr
 import { AlertCircle, type LucideIcon } from "lucide-react";
 import type { ZodObject, ZodRawShape, ZodType } from "zod";
 import {
-  AppDrawer,
-  AppModal,
   AppTabs,
   type AppDrawerSide,
   type AppDrawerSize,
@@ -13,7 +11,6 @@ import {
 } from "@/components/common";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useNotify, usePermission } from "@/hooks";
 import { getApiErrorMessage } from "@/services/api";
 import type { FieldAccess, Permission } from "@/types";
@@ -39,6 +36,7 @@ import {
   type TextAreaFieldProps,
   type TextFieldProps,
 } from "./FormFields";
+import { FormSurface } from "./FormSurface";
 
 interface BaseFieldMeta<TValues extends Record<string, unknown>> {
   name: Extract<keyof TValues, string>;
@@ -368,55 +366,22 @@ export function BaseForm<TValues extends Record<string, unknown> = Record<string
     </ProForm>
   );
 
-  if (mode === "modal") {
-    return (
-      <AppModal
-        open={open}
-        onOpenChange={(nextOpen) => {
-          if (!nextOpen) setErrorMsg(null);
-          onOpenChange?.(nextOpen);
-        }}
-        title={title}
-        description={description}
-        size={modalSize}
-      >
-        {formContent}
-      </AppModal>
-    );
-  }
-
-  if (mode === "drawer") {
-    return (
-      <AppDrawer
-        open={open}
-        onOpenChange={(nextOpen) => {
-          if (!nextOpen) setErrorMsg(null);
-          onOpenChange?.(nextOpen);
-        }}
-        title={title}
-        description={description}
-        size={drawerSize}
-        side={drawerSide}
-      >
-        {formContent}
-      </AppDrawer>
-    );
-  }
-
   return (
-    <Card>
-      {title || headerExtra ? (
-        <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-border/70">
-          <div>
-            {title ? <CardTitle className="text-base">{title}</CardTitle> : null}
-            {description ? (
-              <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
-            ) : null}
-          </div>
-          {headerExtra}
-        </CardHeader>
-      ) : null}
-      <CardContent className="pt-6">{formContent}</CardContent>
-    </Card>
+    <FormSurface
+      mode={mode}
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) setErrorMsg(null);
+        onOpenChange?.(nextOpen);
+      }}
+      title={title}
+      description={description}
+      headerExtra={headerExtra}
+      modalSize={modalSize}
+      drawerSize={drawerSize}
+      drawerSide={drawerSide}
+    >
+      {formContent}
+    </FormSurface>
   );
 }

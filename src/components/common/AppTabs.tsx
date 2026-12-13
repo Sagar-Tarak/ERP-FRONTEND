@@ -1,11 +1,12 @@
-import { useMemo, useState, type ReactNode } from "react";
-import { useSearchParams } from "react-router";
+import { useMemo, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList } from "@/components/ui/tabs";
 import { usePermission } from "@/hooks/use-permission";
 import { cn } from "@/lib/utils";
 import type { Permission } from "@/types";
+import { AppTabPanel } from "./AppTabPanel";
+import { AppTabTrigger } from "./AppTabTrigger";
+import { useUrlTab } from "./use-url-tab";
 
 export interface AppTabItem {
   key: string;
@@ -17,16 +18,13 @@ export interface AppTabItem {
   permission?: Permission;
   content: ReactNode;
 }
-
 export interface AppTabsProps {
   items: AppTabItem[];
   value?: string;
   defaultValue?: string;
   onValueChange?: (key: string) => void;
-  /** Sync active tab with a URL search param (e.g. "tab"). */
   urlParam?: string;
   variant?: "default" | "line";
-  /** Keep inactive tab panels mounted in the DOM (useful for multi-tab forms). */
   keepMounted?: boolean;
   extraLeft?: ReactNode;
   extraRight?: ReactNode;
@@ -50,38 +48,18 @@ export function AppTabs({
   contentClassName,
 }: AppTabsProps) {
   const { can } = usePermission();
-  const [searchParams, setSearchParams] = useSearchParams();
-
   const visibleItems = useMemo(
     () => items.filter((item) => !item.hidden && (!item.permission || can(item.permission))),
     [can, items],
   );
-
-  const firstKey = visibleItems[0]?.key ?? "";
-  const urlValue = urlParam ? searchParams.get(urlParam) : null;
-  const isValidUrlValue = urlValue && visibleItems.some((item) => item.key === urlValue);
-
-  const [internalValue, setInternalValue] = useState(
-    defaultValue ?? (isValidUrlValue ? urlValue : firstKey),
-  );
-
-  const activeValue = value ?? (isValidUrlValue ? urlValue : internalValue) ?? firstKey;
-  const resolvedValue = visibleItems.some((item) => item.key === activeValue)
-    ? activeValue
-    : firstKey;
-
-  const handleValueChange = (nextKey: string) => {
-    setInternalValue(nextKey);
-    if (urlParam) {
-      const next = new URLSearchParams(searchParams);
-      next.set(urlParam, nextKey);
-      setSearchParams(next, { replace: true });
-    }
-    onValueChange?.(nextKey);
-  };
-
-  if (visibleItems.length === 0) return null;
-
+  const { resolvedValue, handleValueChange } = useUrlTab({
+    keys: visibleItems.map((item) => item.key),
+    value,
+    defaultValue,
+    urlParam,
+    onValueChange,
+  });
+  if (!visibleItems.length) return null;
   return (
     <Tabs
       value={resolvedValue}
@@ -97,43 +75,28 @@ export function AppTabs({
         <div className="flex flex-wrap items-center gap-3">
           {extraLeft}
           <TabsList variant={variant} className={listClassName}>
-            {visibleItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <TabsTrigger
-                  key={item.key}
-                  value={item.key}
-                  disabled={item.disabled}
-                  className="gap-1.5"
-                >
-                  {Icon ? <Icon className="h-3.5 w-3.5" /> : null}
-                  <span>{item.label}</span>
-                  {item.badge !== undefined ? (
-                    <Badge
-                      variant="secondary"
-                      className="ml-0.5 h-4 min-w-4 px-1 text-[10px] leading-none tabular-nums"
-                    >
-                      {item.badge}
-                    </Badge>
-                  ) : null}
-                </TabsTrigger>
-              );
-            })}
+            {visibleItems.map((item) => (
+              <AppTabTrigger
+                key={item.key}
+                value={item.key}
+                label={item.label}
+                icon={item.icon}
+                badge={item.badge}
+                disabled={item.disabled}
+              />
+            ))}
           </TabsList>
         </div>
-
         {extraRight ? <div className="flex items-center gap-2">{extraRight}</div> : null}
       </div>
-
       {visibleItems.map((item) => (
-        <TabsContent
+        <AppTabPanel
           key={item.key}
           value={item.key}
-          forceMount={keepMounted ? true : undefined}
-          className={cn(keepMounted && "data-[state=inactive]:hidden", contentClassName)}
-        >
-          {item.content}
-        </TabsContent>
+          content={item.content}
+          keepMounted={keepMounted}
+          className={contentClassName}
+        />
       ))}
     </Tabs>
   );

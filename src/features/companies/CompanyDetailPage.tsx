@@ -1,3 +1,4 @@
+import { CompanyAccessTab } from "@/features/access/CompanyAccessTab";
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -178,6 +179,11 @@ export default function CompanyDetailPage() {
 
   const tabItems: AppTabItem[] = [
     {
+      key: "access",
+      label: "Access & Audit",
+      content: <CompanyAccessTab companyId={company.id} />,
+    },
+    {
       key: "users",
       label: "Admins & Users",
       icon: Users,
@@ -185,6 +191,7 @@ export default function CompanyDetailPage() {
       content: (
         <CompanyUsersTab
           companyId={company.id}
+          revision={company.authorityRevision}
           members={members}
           onCreateAdmin={() => setCreateAdminOpen(true)}
         />

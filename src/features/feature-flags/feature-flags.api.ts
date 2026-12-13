@@ -1,12 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { createQueryKeys } from "@/config/query-keys";
 import { api } from "@/services/api";
 import type { ApiEnvelope } from "@/types";
 import type { FeatureFormValues } from "./feature.schema";
 import type { CompanyFeatureOverride, PlatformFeature } from "./feature.types";
 
 export const FEATURE_FLAGS_KEYS = {
-  all: ["platform", "features"] as const,
-  overrides: (companyId: string) => ["platform", "feature-overrides", companyId] as const,
+  all: [...createQueryKeys("platform").all, "features"] as const,
+  overrides: (companyId: string) =>
+    [...createQueryKeys("platform").all, "feature-overrides", companyId] as const,
 };
 
 export async function fetchFeatures(): Promise<PlatformFeature[]> {

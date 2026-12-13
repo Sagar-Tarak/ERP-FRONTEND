@@ -11,7 +11,7 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from "@/components/ui/command";
-import { filterNavByPermission, NAV_ITEMS, type NavItem } from "@/config/navigation";
+import { toNavItems, type NavItem } from "@/config/navigation";
 import { useAuth } from "@/hooks";
 import { useAppStore } from "@/stores";
 
@@ -33,9 +33,8 @@ export interface CommandPaletteProps {
 
 export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const navigate = useNavigate();
-  const { can, logout, user } = useAuth();
+  const { navigation, logout } = useAuth();
   const { theme, toggleTheme, toggleSidebar, resetAppStore } = useAppStore();
-  const isSuperAdmin = Boolean(user?.isSuperAdmin || user?.roles.includes("SUPER_ADMIN"));
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -48,10 +47,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onOpenChange, open]);
 
-  const navPages = useMemo(
-    () => flattenNavItems(filterNavByPermission(NAV_ITEMS, can, isSuperAdmin)),
-    [can, isSuperAdmin],
-  );
+  const navPages = useMemo(() => flattenNavItems(toNavItems(navigation)), [navigation]);
 
   const runAndClose = (fn: () => void) => {
     onOpenChange(false);
@@ -66,7 +62,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
         <CommandGroup heading="Pages">
           {navPages.map((item) => {
-            const Icon = item.icon ?? ArrowRight;
+            const Icon = item.iconComponent ?? ArrowRight;
             return (
               <CommandItem
                 key={item.key}

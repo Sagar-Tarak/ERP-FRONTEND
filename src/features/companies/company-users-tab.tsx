@@ -14,11 +14,17 @@ const memberCol = createDataTableColumnHelper<CompanyMember>();
 
 interface CompanyUsersTabProps {
   companyId: string;
+  revision: number;
   members: CompanyMember[];
   onCreateAdmin: () => void;
 }
 
-export function CompanyUsersTab({ companyId, members, onCreateAdmin }: CompanyUsersTabProps) {
+export function CompanyUsersTab({
+  companyId,
+  revision,
+  members,
+  onCreateAdmin,
+}: CompanyUsersTabProps) {
   const notify = useNotify();
   const updateMemberMutation = useUpdateCompanyMemberMutation();
 
@@ -62,7 +68,7 @@ export function CompanyUsersTab({ companyId, members, onCreateAdmin }: CompanyUs
                     await updateMemberMutation.mutateAsync({
                       companyId,
                       memberId: m.id,
-                      values: { isActive: !m.isActive },
+                      values: { isActive: !m.isActive, revision },
                     });
                     notify.success(`${m.name} ${m.isActive ? "deactivated" : "activated"}`);
                   } catch (err) {
@@ -76,7 +82,7 @@ export function CompanyUsersTab({ companyId, members, onCreateAdmin }: CompanyUs
           },
         }),
       ]),
-    [companyId, notify, updateMemberMutation],
+    [companyId, revision, notify, updateMemberMutation],
   );
 
   return (

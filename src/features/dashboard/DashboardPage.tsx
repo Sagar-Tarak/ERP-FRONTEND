@@ -35,7 +35,6 @@ import { ROUTES } from "@/constants";
 import type { Company } from "@/features/companies";
 import { useAuth } from "@/hooks";
 import { formatDate } from "@/lib/format";
-import { useAppStore } from "@/stores";
 import { usePlatformStatsQuery } from "./dashboard.api";
 
 const col = createDataTableColumnHelper<Company>();
@@ -244,9 +243,8 @@ function ChartsSection({ overviewBarData, statusPieData, totalCompanies, isLoadi
 
 function CompanyWorkspaceDashboard() {
   const { user } = useAuth();
-  const activeCompanyId = useAppStore((s) => s.activeCompanyId);
   const companies = user?.companies ?? [];
-  const activeCompany = companies.find((c) => c.id === activeCompanyId) ?? companies[0] ?? null;
+  const activeCompany = companies.find((company) => company.id === user?.companyId) ?? null;
 
   return (
     <div className="space-y-5">
@@ -417,7 +415,7 @@ function SuperAdminDashboard() {
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const isSuperAdmin = Boolean(user?.isSuperAdmin || user?.roles.includes("SUPER_ADMIN"));
+  const isSuperAdmin = Boolean(user?.isSuperAdmin);
 
   return isSuperAdmin ? <SuperAdminDashboard /> : <CompanyWorkspaceDashboard />;
 }

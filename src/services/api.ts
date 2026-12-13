@@ -1,7 +1,7 @@
 import axios, { AxiosError } from "axios";
 import { env } from "@/config/env";
-import { useAppStore } from "@/stores";
-import type { ApiErrorResponse } from "@/types";
+import { queryClient } from "@/config/query-client";
+import type { ApiEnvelope, ApiErrorResponse } from "@/types";
 
 export const api = axios.create({
   baseURL: env.apiBaseUrl,
@@ -11,13 +11,30 @@ export const api = axios.create({
   withCredentials: true,
 });
 
-api.interceptors.request.use((config) => {
-  const { activeCompanyId } = useAppStore.getState();
-  if (activeCompanyId) {
-    config.headers["x-company-id"] = activeCompanyId;
-  }
-  return config;
-});
+export async function getApi<T>(url: string, config?: Parameters<typeof api.get>[1]): Promise<T> {
+  const { data } = await api.get<ApiEnvelope<T>>(url, config);
+  return data.data;
+}
+
+export async function postApi<T, TPayload = unknown>(url: string, payload?: TPayload): Promise<T> {
+  const { data } = await api.post<ApiEnvelope<T>>(url, payload);
+  return data.data;
+}
+
+export async function putApi<T, TPayload = unknown>(url: string, payload: TPayload): Promise<T> {
+  const { data } = await api.put<ApiEnvelope<T>>(url, payload);
+  return data.data;
+}
+
+export async function patchApi<T, TPayload = unknown>(url: string, payload: TPayload): Promise<T> {
+  const { data } = await api.patch<ApiEnvelope<T>>(url, payload);
+  return data.data;
+}
+
+export async function deleteApi<T = void>(url: string): Promise<T> {
+  const { data } = await api.delete<ApiEnvelope<T>>(url);
+  return data.data;
+}
 
 let unauthorizedHandler: (() => void) | null = null;
 
@@ -30,6 +47,9 @@ api.interceptors.response.use(
   (error: unknown) => {
     if (error instanceof AxiosError && error.response?.status === 401) {
       unauthorizedHandler?.();
+    }
+    if (error instanceof AxiosError && error.response?.status === 403) {
+      void queryClient.invalidateQueries({ queryKey: ["auth", "session"] });
     }
     return Promise.reject(error);
   },

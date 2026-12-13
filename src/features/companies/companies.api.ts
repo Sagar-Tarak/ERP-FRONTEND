@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { slugify } from "@/lib/format";
+import { createQueryKeys } from "@/config/query-keys";
 import { api } from "@/services/api";
 import { createCrudHooks } from "@/services/create-crud-hooks";
 import type { ApiEnvelope } from "@/types";
@@ -11,8 +12,7 @@ import type {
 import type { Company, CompanyDetails, CompanyMember, CompanyRole } from "./company.types";
 
 export const COMPANIES_QUERY_KEYS = {
-  all: ["companies"] as const,
-  detail: (id: string) => ["companies", id] as const,
+  ...createQueryKeys("companies"),
 };
 
 const baseCompaniesCrud = createCrudHooks<Company, CompanyFormValues>({
@@ -56,6 +56,7 @@ export function useSetCompanyStatusMutation() {
     mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
       setCompanyStatus(id, isActive),
     onSuccess: (_, vars) => {
+      void queryClient.invalidateQueries({ queryKey: ["company-access"] });
       void queryClient.invalidateQueries({ queryKey: COMPANIES_QUERY_KEYS.all });
       void queryClient.invalidateQueries({ queryKey: COMPANIES_QUERY_KEYS.detail(vars.id) });
     },
@@ -88,7 +89,7 @@ export async function createCompanyUser(
 export async function updateCompanyMember(
   companyId: string,
   memberId: string,
-  payload: { role?: CompanyRole; isActive?: boolean },
+  payload: { role?: CompanyRole; isActive?: boolean; revision: number },
 ): Promise<CompanyMember> {
   const { data } = await api.put<ApiEnvelope<CompanyMember>>(
     `/companies/${companyId}/users/${memberId}`,
@@ -117,6 +118,7 @@ export function useCreateCompanyUserMutation() {
       values: CreateCompanyUserFormValues;
     }) => createCompanyUser(companyId, values),
     onSuccess: (_, vars) => {
+      void queryClient.invalidateQueries({ queryKey: ["company-access"] });
       void queryClient.invalidateQueries({
         queryKey: COMPANIES_QUERY_KEYS.detail(vars.companyId),
       });
@@ -134,9 +136,10 @@ export function useUpdateCompanyMemberMutation() {
     }: {
       companyId: string;
       memberId: string;
-      values: { role?: CompanyRole; isActive?: boolean };
+      values: { role?: CompanyRole; isActive?: boolean; revision: number };
     }) => updateCompanyMember(companyId, memberId, values),
     onSuccess: (_, vars) => {
+      void queryClient.invalidateQueries({ queryKey: ["company-access"] });
       void queryClient.invalidateQueries({
         queryKey: COMPANIES_QUERY_KEYS.detail(vars.companyId),
       });

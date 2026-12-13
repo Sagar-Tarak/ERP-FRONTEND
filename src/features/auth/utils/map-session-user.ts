@@ -7,6 +7,7 @@ export function mapSessionUser(sessionUser: SessionUser): AuthUser {
 
   return {
     id: sessionUser.id,
+    companyId: sessionUser.companyId,
     name: sessionUser.name,
     email: sessionUser.email,
     isSuperAdmin: sessionUser.isSuperAdmin ?? roles.includes("SUPER_ADMIN"),

@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import type { Company } from "@/features/companies";
-import { api } from "@/services/api";
-import type { ApiEnvelope } from "@/types";
+import { getApi } from "@/services/api";
 
 export interface PlatformStats {
   totalCompanies: number;
@@ -13,12 +12,12 @@ export interface PlatformStats {
 }
 
 export const DASHBOARD_QUERY_KEYS = {
-  stats: ["dashboard", "platform-stats"] as const,
+  all: ["dashboard"] as const,
+  stats: ["dashboard", "stats"] as const,
 };
 
 export async function fetchPlatformStats(): Promise<PlatformStats> {
-  const { data } = await api.get<ApiEnvelope<PlatformStats>>("/companies/stats");
-  return data.data;
+  return getApi<PlatformStats>("/companies/stats");
 }
 
 export function usePlatformStatsQuery() {

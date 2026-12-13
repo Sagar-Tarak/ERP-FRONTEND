@@ -1,3 +1,4 @@
+import { Link, useSearchParams } from "react-router";
 import { useMemo, useState } from "react";
 import { Plus, RefreshCw, Search, ToggleRight } from "lucide-react";
 import { StatusBadge } from "@/components/common";
@@ -14,7 +15,7 @@ import { useNotify } from "@/hooks";
 import { cn } from "@/lib/utils";
 import { getApiErrorMessage } from "@/services/api";
 import { featureFields } from "./feature-config";
-import { CompanySelectorPanel, FeatureFlagCard } from "./feature-flag-components";
+import { FeatureFlagCard } from "./feature-flag-components";
 import {
   useCompanyOverridesQuery,
   useCreateFeatureMutation,
@@ -48,8 +49,6 @@ function groupFeaturesByCategory(features: PlatformFeature[]) {
 
 export default function FeatureFlagsPage() {
   const notify = useNotify();
-  const [selectedCompanyId, setSelectedCompanyId] = useState<string>("");
-  const [companySearch, setCompanySearch] = useState("");
   const [featureSearch, setFeatureSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
   const [createOpen, setCreateOpen] = useState(false);
@@ -58,13 +57,14 @@ export default function FeatureFlagsPage() {
   const featuresQuery = useFeaturesQuery();
 
   const companies = useMemo(() => companiesQuery.data ?? [], [companiesQuery.data]);
-  const activeCompanyId = selectedCompanyId || companies[0]?.id || "";
+  const [searchParams] = useSearchParams();
+  const companyId = searchParams.get("companyId") ?? "";
   const selectedCompany = useMemo(
-    () => companies.find((c) => c.id === activeCompanyId) ?? null,
-    [activeCompanyId, companies],
+    () => companies.find((c) => c.id === companyId) ?? null,
+    [companyId, companies],
   );
 
-  const overridesQuery = useCompanyOverridesQuery(activeCompanyId || null);
+  const overridesQuery = useCompanyOverridesQuery(companyId || null);
   const createMutation = useCreateFeatureMutation();
   const upsertMutation = useUpsertOverrideMutation();
 
@@ -104,10 +104,10 @@ export default function FeatureFlagsPage() {
   );
 
   const handleToggle = async (feature: PlatformFeature, checked: boolean) => {
-    if (!activeCompanyId) return;
+    if (!companyId) return;
     try {
       await upsertMutation.mutateAsync({
-        companyId: activeCompanyId,
+        companyId,
         featureKey: feature.key,
         isEnabled: checked,
       });
@@ -128,7 +128,7 @@ export default function FeatureFlagsPage() {
             size="sm"
             onClick={() => {
               void featuresQuery.refetch();
-              if (activeCompanyId) void overridesQuery.refetch();
+              if (companyId) void overridesQuery.refetch();
             }}
           >
             <RefreshCw
@@ -146,22 +146,18 @@ export default function FeatureFlagsPage() {
         </div>
       }
     >
+      {!companyId && (
+        <p>
+          Manage company flags from <Link to="/companies">Companies</Link>.
+        </p>
+      )}
       {featuresQuery.error ? (
         <Alert variant="destructive">
           <AlertTitle>Failed to load feature flags</AlertTitle>
           <AlertDescription>{getApiErrorMessage(featuresQuery.error)}</AlertDescription>
         </Alert>
       ) : (
-        <div className="grid gap-5 lg:grid-cols-[290px_1fr]">
-          <CompanySelectorPanel
-            companies={companies}
-            isLoading={companiesQuery.isLoading}
-            selectedId={activeCompanyId}
-            search={companySearch}
-            onSearchChange={setCompanySearch}
-            onSelect={setSelectedCompanyId}
-          />
-
+        <div>
           <div className="space-y-4">
             {/* Selected Company Summary & Controls */}
             <Card className="gap-0 py-0">

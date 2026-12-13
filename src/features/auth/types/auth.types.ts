@@ -1,3 +1,4 @@
+import type { NavigationNode } from "@/config/navigation";
 import type { CompanyMembership } from "@/types";
 
 export interface SignInPayload {
@@ -6,6 +7,9 @@ export interface SignInPayload {
 }
 
 export interface SessionUser {
+  companyId?: string | null;
+  contextError?: string | null;
+  authorityRevision?: number;
   id: string;
   name: string;
   email: string;
@@ -19,6 +23,7 @@ export interface SessionUser {
 }
 
 export interface BetterAuthSessionResponse {
+  navigation?: NavigationNode[];
   user: SessionUser;
   session: {
     id: string;

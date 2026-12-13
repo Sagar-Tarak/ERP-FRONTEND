@@ -1,10 +1,11 @@
 import { useMemo } from "react";
-import { Building2, Calculator, Hash } from "lucide-react";
+import { Building2, Calculator, Hash, CalendarDays } from "lucide-react";
 import { AppTabs, type AppTabItem } from "@/components/common";
 import { BaseForm } from "@/components/form";
 import { AppPageContainer } from "@/components/pro";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/hooks/use-auth";
 import { companySchema, mapCompanyToForm, type CompanyFormValues } from "@/features/companies";
 import { getApiErrorMessage } from "@/services/api";
 import {
@@ -25,6 +26,7 @@ import {
   type AccountingSettingsFormValues,
 } from "./company-settings.schema";
 import { DocumentNumberingTab } from "./DocumentNumberingTab";
+import { FiscalYearsTab } from "./FiscalYearsTab";
 
 function GeneralSettingsTab() {
   const profileQuery = useCurrentCompanyQuery();
@@ -104,6 +106,7 @@ function AccountingSettingsTab() {
 }
 
 export default function CompanySettingsPage() {
+  const { can } = useAuth();
   const tabItems: AppTabItem[] = [
     {
       key: "general",
@@ -111,18 +114,32 @@ export default function CompanySettingsPage() {
       icon: Building2,
       content: <GeneralSettingsTab />,
     },
-    {
-      key: "accounting",
-      label: "Accounting Defaults",
-      icon: Calculator,
-      content: <AccountingSettingsTab />,
-    },
-    {
-      key: "numbering",
-      label: "Document Numbering",
-      icon: Hash,
-      content: <DocumentNumberingTab />,
-    },
+    ...(can("accounting:read")
+      ? [
+          {
+            key: "accounting",
+            label: "Accounting Defaults",
+            icon: Calculator,
+            content: <AccountingSettingsTab />,
+          },
+          {
+            key: "fiscal",
+            label: "Fiscal Years & Periods",
+            icon: CalendarDays,
+            content: <FiscalYearsTab />,
+          },
+        ]
+      : []),
+    ...(can("code_config:read")
+      ? [
+          {
+            key: "numbering",
+            label: "Document Numbering",
+            icon: Hash,
+            content: <DocumentNumberingTab />,
+          },
+        ]
+      : []),
   ];
 
   return (

@@ -1,30 +1,19 @@
 import { useCallback, useEffect, useMemo, type PropsWithChildren } from "react";
 import { queryClient } from "@/config/query-client";
 import { AUTH_QUERY_KEYS, signOut, useSessionQuery } from "@/features/auth/api/auth.api";
+import { findNavigationItem } from "@/config/navigation";
 import { AuthContext, type AuthContextValue } from "@/features/auth/context/auth-context";
 import { mapSessionUser } from "@/features/auth/utils/map-session-user";
 import { setUnauthorizedHandler } from "@/services/api";
-import { useAppStore } from "@/stores";
 import type { AuthUser, FieldAccess, Permission } from "@/types";
 
 export function AuthProvider({ children }: PropsWithChildren) {
-  const { data: sessionData, isPending } = useSessionQuery();
-  const activeCompanyId = useAppStore((s) => s.activeCompanyId);
-  const setActiveCompanyId = useAppStore((s) => s.setActiveCompanyId);
+  const { data: sessionData, isPending, error, refetch } = useSessionQuery();
 
   const user = useMemo<AuthUser | null>(
     () => (sessionData?.user ? mapSessionUser(sessionData.user) : null),
     [sessionData],
   );
-
-  useEffect(() => {
-    const companies = user?.companies ?? [];
-    if (companies.length === 0) return;
-    const isValid = activeCompanyId && companies.some((c) => c.id === activeCompanyId);
-    if (!isValid) {
-      setActiveCompanyId(companies[0].id);
-    }
-  }, [activeCompanyId, setActiveCompanyId, user?.companies]);
 
   const setUser = useCallback((nextUser: AuthUser | null) => {
     if (!nextUser) {
@@ -92,8 +81,31 @@ export function AuthProvider({ children }: PropsWithChildren) {
       canAny,
       canAll,
       getFieldAccess,
+      navigation: sessionData?.navigation ?? [],
+      isNavigationLoading: false,
+      accessError: error
+        ? "Could not load access. Check your connection and retry."
+        : (sessionData?.user.contextError ?? null),
+      retryAccess: () => {
+        void refetch();
+      },
+      hasNavigationAccess: (key: string) =>
+        Boolean(findNavigationItem(sessionData?.navigation ?? [], key)),
     }),
-    [user, isPending, setUser, logout, can, canAny, canAll, getFieldAccess],
+    [
+      user,
+      isPending,
+      setUser,
+      logout,
+      can,
+      canAny,
+      canAll,
+      getFieldAccess,
+      sessionData?.navigation,
+      error,
+      refetch,
+      sessionData?.user,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

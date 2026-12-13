@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { createQueryKeys } from "@/config/query-keys";
 import { AUTH_QUERY_KEYS } from "@/features/auth/api/auth.api";
 import type { CompanyFormValues } from "@/features/companies";
 import { api } from "@/services/api";
@@ -14,12 +15,14 @@ import type {
   CompanyProfile,
 } from "./company-settings.types";
 
+const settingsKeys = createQueryKeys("company-settings");
+
 export const COMPANY_SETTINGS_KEYS = {
-  profile: ["company-settings", "profile"] as const,
-  accounting: ["company-settings", "accounting"] as const,
-  ledgers: ["company-settings", "ledgers"] as const,
-  bankAccounts: ["company-settings", "bank-accounts"] as const,
-  codeConfigs: ["company-settings", "code-configs"] as const,
+  profile: [...settingsKeys.all, "profile"] as const,
+  accounting: [...settingsKeys.all, "accounting"] as const,
+  ledgers: [...settingsKeys.all, "ledgers"] as const,
+  bankAccounts: [...settingsKeys.all, "bank-accounts"] as const,
+  codeConfigs: [...settingsKeys.all, "code-configs"] as const,
 };
 
 export function useCurrentCompanyQuery() {
@@ -76,7 +79,7 @@ export function useLedgerOptionsQuery() {
   return useQuery({
     queryKey: COMPANY_SETTINGS_KEYS.ledgers,
     queryFn: async () => {
-      const { data } = await api.get<ApiEnvelope<AccountLookupItem[]>>("/masters/ledgers");
+      const { data } = await api.get<ApiEnvelope<AccountLookupItem[]>>("/masters/ledgers/lookup");
       return data.data;
     },
   });
@@ -86,7 +89,9 @@ export function useBankAccountOptionsQuery() {
   return useQuery({
     queryKey: COMPANY_SETTINGS_KEYS.bankAccounts,
     queryFn: async () => {
-      const { data } = await api.get<ApiEnvelope<AccountLookupItem[]>>("/masters/bank-accounts");
+      const { data } = await api.get<ApiEnvelope<AccountLookupItem[]>>(
+        "/masters/bank-accounts/lookup",
+      );
       return data.data;
     },
   });

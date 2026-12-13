@@ -8,6 +8,7 @@ export type CompanyRole =
   | "viewer";
 
 export interface Company {
+  authorityRevision: number;
   id: string;
   name: string;
   slug: string;

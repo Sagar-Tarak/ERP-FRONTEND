@@ -51,6 +51,15 @@ export function createCrudHooks<TItem extends { id: string }, TCreate, TUpdate =
     const { data } = await api.get<ApiEnvelope<TablePageResult<TItem> | TItem[]>>(endpoint, {
       params: { ...rest, ...filters },
     });
+    if (Array.isArray(data.data) && "meta" in data) {
+      const meta = data.meta;
+      if (meta && typeof meta === "object" && "total" in meta && typeof meta.total === "number")
+        return {
+          items: data.data,
+          total: meta.total,
+          hasNextPage: params.page * params.limit < meta.total,
+        };
+    }
     return normalizePageEnvelope(data.data);
   };
 

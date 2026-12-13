@@ -13,18 +13,69 @@ function FullscreenLoader() {
       </div>
       <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
         <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
-        <span>Loading workspace...</span>
+        <span>Loading application...</span>
+      </div>
+    </div>
+  );
+}
+
+function AccessErrorState({
+  message,
+  isAuthenticated,
+  onRetry,
+  onSignOut,
+}: {
+  message: string;
+  isAuthenticated: boolean;
+  onRetry: () => void;
+  onSignOut: () => void;
+}) {
+  return (
+    <div
+      role="alert"
+      className="flex min-h-screen flex-col items-center justify-center gap-3 p-8 text-center"
+    >
+      <p className="text-sm font-medium text-destructive">{message}</p>
+      <div className="flex gap-2">
+        <button
+          type="button"
+          className="rounded border px-3 py-1.5 text-xs font-medium"
+          onClick={onRetry}
+        >
+          Retry
+        </button>
+        {isAuthenticated ? (
+          <button
+            type="button"
+            className="rounded border px-3 py-1.5 text-xs font-medium"
+            onClick={onSignOut}
+          >
+            Sign out
+          </button>
+        ) : null}
       </div>
     </div>
   );
 }
 
 export function AuthGuard() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, isNavigationLoading, accessError, retryAccess, logout } =
+    useAuth();
   const location = useLocation();
 
-  if (isLoading) {
+  if (isLoading || isNavigationLoading) {
     return <FullscreenLoader />;
+  }
+
+  if (accessError) {
+    return (
+      <AccessErrorState
+        message={accessError}
+        isAuthenticated={isAuthenticated}
+        onRetry={retryAccess}
+        onSignOut={logout}
+      />
+    );
   }
 
   if (!isAuthenticated) {
@@ -36,10 +87,21 @@ export function AuthGuard() {
 }
 
 export function GuestGuard() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, accessError, retryAccess, logout } = useAuth();
 
   if (isLoading) {
     return <FullscreenLoader />;
+  }
+
+  if (accessError) {
+    return (
+      <AccessErrorState
+        message={accessError}
+        isAuthenticated={isAuthenticated}
+        onRetry={retryAccess}
+        onSignOut={logout}
+      />
+    );
   }
 
   if (isAuthenticated) {
@@ -51,13 +113,17 @@ export function GuestGuard() {
 
 export interface PermissionGuardProps {
   permission?: Permission;
+  navigationKey?: string;
   children: ReactNode;
 }
 
-export function PermissionGuard({ permission, children }: PermissionGuardProps) {
-  const { can } = useAuth();
+export function PermissionGuard({ permission, navigationKey, children }: PermissionGuardProps) {
+  const { can, hasNavigationAccess } = useAuth();
 
-  if (!can(permission)) {
+  if (
+    (navigationKey && !hasNavigationAccess(navigationKey)) ||
+    (!navigationKey && !can(permission))
+  ) {
     return <Navigate to={ROUTES.FORBIDDEN} replace />;
   }
 

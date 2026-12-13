@@ -1,14 +1,6 @@
 import type { ReactNode } from "react";
-import { Loader2 } from "lucide-react";
-import { Button, type buttonVariants } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { type buttonVariants } from "@/components/ui/button";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import type { VariantProps } from "class-variance-authority";
 
@@ -43,39 +35,8 @@ export interface AppModalProps {
   bodyClassName?: string;
 }
 
-function buildActionFooter(props: {
-  onOpenChange: (open: boolean) => void;
-  onConfirm?: () => void | Promise<void>;
-  confirmText: string;
-  cancelText: string;
-  confirmVariant: VariantProps<typeof buttonVariants>["variant"];
-  isConfirming: boolean;
-  confirmDisabled: boolean;
-}) {
-  if (!props.onConfirm) return null;
-  const { onConfirm } = props;
-  return (
-    <>
-      <Button
-        type="button"
-        variant="outline"
-        disabled={props.isConfirming}
-        onClick={() => props.onOpenChange(false)}
-      >
-        {props.cancelText}
-      </Button>
-      <Button
-        type="button"
-        variant={props.confirmVariant}
-        disabled={props.isConfirming || props.confirmDisabled}
-        onClick={() => void onConfirm()}
-      >
-        {props.isConfirming ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-        {props.confirmText}
-      </Button>
-    </>
-  );
-}
+import { AppModalFooter } from "./AppModalFooter";
+import { AppModalHeader } from "./AppModalHeader";
 
 export function AppModal({
   open,
@@ -96,19 +57,6 @@ export function AppModal({
   className,
   bodyClassName,
 }: AppModalProps) {
-  const renderedFooter =
-    footer !== undefined
-      ? footer
-      : buildActionFooter({
-          onOpenChange,
-          onConfirm,
-          confirmText,
-          cancelText,
-          confirmVariant,
-          isConfirming,
-          confirmDisabled,
-        });
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -116,22 +64,22 @@ export function AppModal({
         className={cn(SIZE_CLASSES[size], "gap-0 overflow-hidden p-0", className)}
         onInteractOutside={closeOnOutsideClick ? undefined : (e) => e.preventDefault()}
       >
-        {title || description ? (
-          <DialogHeader className="border-b border-border/70 px-6 py-4">
-            {title ? <DialogTitle>{title}</DialogTitle> : null}
-            {description ? <DialogDescription>{description}</DialogDescription> : null}
-          </DialogHeader>
-        ) : null}
+        <AppModalHeader title={title} description={description} />
 
         <div className={cn("max-h-[75vh] overflow-y-auto px-6 py-4", bodyClassName)}>
           {children}
         </div>
 
-        {renderedFooter ? (
-          <DialogFooter className="mx-0 mb-0 rounded-b-xl border-t border-border/70 bg-muted/40 px-6 py-3">
-            {renderedFooter}
-          </DialogFooter>
-        ) : null}
+        <AppModalFooter
+          footer={footer}
+          onConfirm={onConfirm}
+          onOpenChange={onOpenChange}
+          confirmText={confirmText}
+          cancelText={cancelText}
+          confirmVariant={confirmVariant}
+          isConfirming={isConfirming}
+          confirmDisabled={confirmDisabled}
+        />
       </DialogContent>
     </Dialog>
   );

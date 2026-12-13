@@ -1,103 +1,74 @@
-import type { LucideIcon } from "lucide-react";
 import {
   Building2,
+  ClipboardList,
   CreditCard,
+  Database,
+  FileText,
   LayoutDashboard,
+  MessagesSquare,
+  PackageCheck,
+  Receipt,
   ScrollText,
   Settings,
   ToggleRight,
+  type LucideIcon,
 } from "lucide-react";
-import { ROUTES } from "@/constants/routes";
-import type { Permission } from "@/types";
 
-export type NavWorkspace = "platform" | "company" | "both";
-
-export interface NavItem {
+export interface NavigationNode {
   key: string;
   label: string;
+  route?: string;
+  icon?: string | null;
   section?: string;
-  workspace?: NavWorkspace;
+  badge?: string | number | null;
+  children?: NavigationNode[];
+}
+
+export interface NavItem extends NavigationNode {
   path?: string;
-  icon?: LucideIcon;
-  badge?: string | number;
-  permission?: Permission;
+  iconComponent?: LucideIcon;
   children?: NavItem[];
 }
 
-export const NAV_ITEMS: NavItem[] = [
-  {
-    key: "dashboard",
-    label: "Dashboard",
-    section: "Overview",
-    workspace: "both",
-    path: ROUTES.HOME,
-    icon: LayoutDashboard,
-  },
-  {
-    key: "companies",
-    label: "Companies",
-    section: "Platform",
-    workspace: "platform",
-    path: ROUTES.COMPANIES,
-    icon: Building2,
-    permission: "companies:read",
-  },
-  {
-    key: "plans",
-    label: "Plans & Billing",
-    section: "Platform",
-    workspace: "platform",
-    path: ROUTES.PLANS,
-    icon: CreditCard,
-    permission: "plans:read",
-  },
-  {
-    key: "feature-flags",
-    label: "Feature Flags",
-    section: "Platform",
-    workspace: "platform",
-    path: ROUTES.FEATURE_FLAGS,
-    icon: ToggleRight,
-    permission: "features:read",
-  },
-  {
-    key: "audit-logs",
-    label: "Audit Logs",
-    section: "Platform",
-    workspace: "platform",
-    path: ROUTES.AUDIT_LOGS,
-    icon: ScrollText,
-    permission: "audit:read",
-  },
-  {
-    key: "company-settings",
-    label: "Company Settings",
-    section: "Administration",
-    workspace: "company",
-    path: ROUTES.COMPANY_SETTINGS,
-    icon: Settings,
-  },
-];
+export interface NavigationResponse {
+  navigation: NavigationNode[];
+}
 
-export function filterNavByPermission(
-  items: NavItem[],
-  can: (permission?: Permission) => boolean,
-  isSuperAdmin = false,
-): NavItem[] {
-  return items.reduce<NavItem[]>((acc, item) => {
-    const workspace = item.workspace ?? "both";
-    if (workspace === "platform" && !isSuperAdmin) return acc;
-    if (workspace === "company" && isSuperAdmin) return acc;
-    if (!can(item.permission)) return acc;
+export function toNavItems(items: NavigationNode[]): NavItem[] {
+  return items.map((item) => ({
+    ...item,
+    path: item.route,
+    iconComponent: resolveIcon(item.icon),
+    children: item.children ? toNavItems(item.children) : undefined,
+  }));
+}
 
-    if (item.children) {
-      const visibleChildren = filterNavByPermission(item.children, can, isSuperAdmin);
-      if (visibleChildren.length === 0) return acc;
-      acc.push({ ...item, children: visibleChildren });
-      return acc;
-    }
+const ICONS: Record<string, LucideIcon> = {
+  Building2,
+  ClipboardList,
+  CreditCard,
+  Database,
+  FileText,
+  LayoutDashboard,
+  MessagesSquare,
+  PackageCheck,
+  Receipt,
+  ScrollText,
+  Settings,
+  ToggleRight,
+};
+export function resolveIcon(name?: string | null): LucideIcon | undefined {
+  return name ? ICONS[name] : undefined;
+}
 
-    acc.push(item);
-    return acc;
-  }, []);
+export function findNavigationItem(
+  items: NavigationNode[],
+  key: string,
+): NavigationNode | undefined {
+  for (const item of items) {
+    if (item.key === key) return item;
+    const match = item.children && findNavigationItem(item.children, key);
+    if (match) return match;
+  }
+  return undefined;
 }

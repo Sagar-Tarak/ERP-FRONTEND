@@ -3,8 +3,9 @@ import { createBrowserRouter } from "react-router";
 import { AuthGuard, GuestGuard, PermissionGuard, RouteSuspense } from "@/app/guards/RouteGuards";
 import { AppShell } from "@/components/layout/AppShell";
 import { ROUTES } from "@/constants/routes";
-import type { Permission } from "@/types";
 
+import { MASTER_KEYS } from "@/features/auth/api/navigation.api";
+const MasterPage = lazy(() => import("@/features/masters/MasterPage"));
 const LoginPage = lazy(() => import("@/features/auth/pages/LoginPage"));
 const DashboardPage = lazy(() => import("@/features/dashboard/DashboardPage"));
 const CompaniesPage = lazy(() => import("@/features/companies/CompaniesPage"));
@@ -19,25 +20,30 @@ const NotFoundPage = lazy(() => import("@/app/pages/NotFoundPage"));
 interface AppRouteEntry {
   path: string;
   element: ReactNode;
-  permission?: Permission;
+  navigationKey?: string;
 }
 
 const PROTECTED_ROUTES: AppRouteEntry[] = [
-  { path: ROUTES.HOME, element: <DashboardPage /> },
-  { path: ROUTES.COMPANIES, element: <CompaniesPage />, permission: "companies:read" },
-  { path: ROUTES.COMPANY_DETAIL, element: <CompanyDetailPage />, permission: "companies:read" },
-  { path: ROUTES.PLANS, element: <PlansPage />, permission: "plans:read" },
-  { path: ROUTES.FEATURE_FLAGS, element: <FeatureFlagsPage />, permission: "features:read" },
-  { path: ROUTES.AUDIT_LOGS, element: <AuditLogsPage />, permission: "audit:read" },
-  { path: ROUTES.COMPANY_SETTINGS, element: <CompanySettingsPage /> },
+  ...MASTER_KEYS.map((key) => ({
+    path: `/masters/${key}`,
+    element: <MasterPage key={key} resource={key} />,
+    navigationKey: `masters-${key}`,
+  })),
+  { path: ROUTES.HOME, element: <DashboardPage />, navigationKey: "dashboard" },
+  { path: ROUTES.COMPANIES, element: <CompaniesPage />, navigationKey: "companies" },
+  { path: ROUTES.COMPANY_DETAIL, element: <CompanyDetailPage />, navigationKey: "companies" },
+  { path: ROUTES.PLANS, element: <PlansPage />, navigationKey: "plans" },
+  { path: ROUTES.FEATURE_FLAGS, element: <FeatureFlagsPage />, navigationKey: "feature-flags" },
+  { path: ROUTES.AUDIT_LOGS, element: <AuditLogsPage />, navigationKey: "audit-logs" },
+  { path: ROUTES.COMPANY_SETTINGS, element: <CompanySettingsPage />, navigationKey: "settings" },
   { path: ROUTES.FORBIDDEN, element: <ForbiddenPage /> },
   { path: "*", element: <NotFoundPage /> },
 ];
 
-function withGuard(element: ReactNode, permission?: Permission) {
+function withGuard(element: ReactNode, navigationKey?: string) {
   const content = <RouteSuspense>{element}</RouteSuspense>;
-  return permission ? (
-    <PermissionGuard permission={permission}>{content}</PermissionGuard>
+  return navigationKey ? (
+    <PermissionGuard navigationKey={navigationKey}>{content}</PermissionGuard>
   ) : (
     content
   );
@@ -64,7 +70,7 @@ export const router = createBrowserRouter([
         element: <AppShell />,
         children: PROTECTED_ROUTES.map((route) => ({
           path: route.path,
-          element: withGuard(route.element, route.permission),
+          element: withGuard(route.element, route.navigationKey),
         })),
       },
     ],
